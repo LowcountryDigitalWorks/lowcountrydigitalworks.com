@@ -2,13 +2,13 @@
 //   node --test tests/analytics.unit.mjs   (runs 8 real `astro build`s into temp dirs; does not touch dist/; never touches the network)
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { withExclusiveEnvFile } from './exclusive-env-fixture.mjs';
+import { withIsolatedDotenvProject } from './isolated-dotenv-project.mjs';
 import { ANALYTICS_EXCLUDED_PREFIXES, ANALYTICS_HOSTS, CSP_ADDITIONS, OTHER_ROUTE, analyticsEnabled, analyticsHosts, analyticsRouteAllowed, analyticsRoutes, assertNoStrayTestHosts, extendCsp, OTHER_REFERRER_META, addOtherReferrerMeta, otherRoutePages } from '../src/lib/analytics-config.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -98,17 +98,22 @@ function cleanEnv() {
   for (const k of ['ANALYTICS_ENABLED', 'ANALYTICS_TEST_BUILD', 'ANALYTICS_TEST_EXTRA_HOSTS']) delete env[k];
   return env;
 }
-function build(extraEnv, { expectFail = false } = {}) {
+function build(extraEnv, { expectFail = false, projectRoot = root } = {}) {
   const out = mkdtempSync(path.join(tmpdir(), 'analytics-'));
-  const r = spawnSync(process.execPath, [path.join(root, 'node_modules/astro/bin/astro.mjs'), 'build', '--outDir', out], { cwd: root, env: { ...cleanEnv(), ...extraEnv }, encoding: 'utf8' });
-  if (expectFail) {
-    assert.notEqual(r.status, 0, 'build must fail');
-    assert.match(r.stderr + r.stdout, /ANALYTICS_TEST_EXTRA_HOSTS is set .* without ANALYTICS_TEST_BUILD=1/);
-    assert.equal(existsSync(path.join(out, 'ldw-analytics.js')), false, 'failed build emits no loader');
+  try {
+    const r = spawnSync(process.execPath, [path.join(projectRoot, 'node_modules/astro/bin/astro.mjs'), 'build', '--outDir', out], { cwd: projectRoot, env: { ...cleanEnv(), ...extraEnv }, encoding: 'utf8' });
+    if (expectFail) {
+      assert.notEqual(r.status, 0, 'build must fail');
+      assert.match(r.stderr + r.stdout, /ANALYTICS_TEST_EXTRA_HOSTS is set .* without ANALYTICS_TEST_BUILD=1/);
+      assert.equal(existsSync(path.join(out, 'ldw-analytics.js')), false, 'failed build emits no loader');
+      return out;
+    }
+    assert.equal(r.status, 0, r.stderr + r.stdout);
     return out;
+  } catch (error) {
+    rmSync(out, { recursive: true, force: true });
+    throw error;
   }
-  assert.equal(r.status, 0, r.stderr + r.stdout);
-  return out;
 }
 function htmlFiles(dir) { return readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => path.join(dir, f)); }
 function assertOff(dir, label) {
@@ -156,9 +161,12 @@ test('real builds (L3): a stray ANALYTICS_TEST_EXTRA_HOSTS fails the build, OFF 
 });
 
 test('real build: a .env file alone cannot half-enable (config and pages read one pinned gate)', () => {
-  const envFile = path.join(root, '.env');
-  withExclusiveEnvFile(envFile, 'ANALYTICS_ENABLED=1\nANALYTICS_TEST_EXTRA_HOSTS=127.0.0.1\n', () => {
-    assertOff(build({}), '.env only');
+  withIsolatedDotenvProject(root, 'ANALYTICS_ENABLED=1\nANALYTICS_TEST_EXTRA_HOSTS=127.0.0.1\n', stagedRoot => {
+    let dir;
+    try {
+      dir = build({}, { projectRoot: stagedRoot });
+      assertOff(dir, '.env only');
+    } finally { if (dir) rmSync(dir, { recursive: true, force: true }); }
   });
 });
 

@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { withExclusiveEnvFile } from './exclusive-env-fixture.mjs';
+import { withIsolatedDotenvProject } from './isolated-dotenv-project.mjs';
 import { CARE_PREVIEW_BRANCH, careOptionsPreviewEnabled } from '../src/lib/care-gate.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,11 +32,16 @@ function cleanEnv() {
   return env;
 }
 
-function build(extraEnv) {
+function build(extraEnv, projectRoot = root) {
   const out = mkdtempSync(path.join(tmpdir(), 'care-gate-'));
-  const r = spawnSync(process.execPath, [path.join(root, 'node_modules/astro/bin/astro.mjs'), 'build', '--outDir', out], { cwd: root, env: { ...cleanEnv(), ...extraEnv }, encoding: 'utf8' });
-  assert.equal(r.status, 0, r.stderr + r.stdout);
-  return out;
+  try {
+    const r = spawnSync(process.execPath, [path.join(projectRoot, 'node_modules/astro/bin/astro.mjs'), 'build', '--outDir', out], { cwd: projectRoot, env: { ...cleanEnv(), ...extraEnv }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr + r.stdout);
+    return out;
+  } catch (error) {
+    rmSync(out, { recursive: true, force: true });
+    throw error;
+  }
 }
 
 function inspect(dir) {
@@ -79,9 +84,8 @@ for (const [name, env, expected] of contexts) {
 }
 
 test('a .env file with CARE_OPTIONS_PREVIEW=1 cannot switch anything on (no import.meta.env fallback)', () => {
-  const envFile = path.join(root, '.env');
-  withExclusiveEnvFile(envFile, 'CARE_OPTIONS_PREVIEW=1\nWORKERS_CI=1\nWORKERS_CI_BRANCH=' + BRANCH + '\n', () => {
+  withIsolatedDotenvProject(root, 'CARE_OPTIONS_PREVIEW=1\nWORKERS_CI=1\nWORKERS_CI_BRANCH=' + BRANCH + '\n', stagedRoot => {
     let dir;
-    try { dir = build({}); assert.deepEqual(inspect(dir), ALL_OFF); } finally { if (dir) rmSync(dir, { recursive: true, force: true }); }
+    try { dir = build({}, stagedRoot); assert.deepEqual(inspect(dir), ALL_OFF); } finally { if (dir) rmSync(dir, { recursive: true, force: true }); }
   });
 });
