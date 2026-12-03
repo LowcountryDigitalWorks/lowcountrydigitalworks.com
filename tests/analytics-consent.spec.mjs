@@ -21,8 +21,8 @@ const STORE = 'ldw-consent-v1';
 // title when nothing set page_location/page_referrer/page_title, so a missing or raw override shows up as a leak in a later event too.
 // All stub traffic goes to the real vendor hostnames and is fulfilled locally.
 const GTAG_STUB = `(function(){
-  var globals={}, cfg={};
-  function send(name,params){var q=new URLSearchParams();q.set('v','2');q.set('tid','G-127KLSQHRB');q.set('en',name);
+  var globals={}, cfg={}, sequence=0;
+  function send(name,params){var q=new URLSearchParams();q.set('v','2');q.set('tid','G-127KLSQHRB');q.set('en',name);q.set('_ldw_stub_seq',String(++sequence));
     var all=Object.assign({},globals,cfg,params||{}); delete all.send_page_view;
     q.set('dl',all.page_location!==undefined?String(all.page_location):location.href);q.set('dr',all.page_referrer!==undefined?String(all.page_referrer):document.referrer);q.set('dt',all.page_title!==undefined?String(all.page_title):document.title);
     Object.keys(all).forEach(function(k){q.set('ep.'+k,String(all[k]));});
@@ -306,6 +306,18 @@ test.describe('events and PII', () => {
       await expectExactEventCount(page, log, 'service_cta_click', 1);
       await expectExactEventCount(page, log, 'internal_navigation_click', 1);
       expect(events(log, 'internal_navigation_click')[0]).toMatchObject({'ep.source_route':'/services/', 'ep.destination_route':'/services/websites/', 'ep.placement':'service_card'});
+    } finally { await context.close(); }
+  });
+
+  test('same-tick identical stub hits remain individually observable', async ({ browser }) => {
+    const { context, page, log } = await setup(browser);
+    try {
+      await ACCEPT(page, log, '/services/');
+      for (const name of ['service_cta_click', 'internal_navigation_click']) {
+        await page.evaluate(n => { window.gtag('event', n, {}); window.gtag('event', n, {}); }, name);
+        await expectExactEventCount(page, log, name, 2);
+        expect(new Set(events(log, name).map(e => e._ldw_stub_seq)).size).toBe(2);
+      }
     } finally { await context.close(); }
   });
 
@@ -723,6 +735,40 @@ test.describe('banner UX', () => {
         await page.screenshot({ path: path.join(process.env.ANALYTICS_EVIDENCE_DIR, `banner-${vp.name}-collapsed.png`) });
       }
       await context.close();
+    });
+  }
+
+  for (const mode of ['light', 'dark']) {
+    test('consent title, link and focus contrast in ' + mode, async ({ browser }) => {
+      const { context, page, log } = await setup(browser);
+      try {
+        await page.emulateMedia({ colorScheme: mode });
+        await page.goto('/');
+        await expect(page.locator('html')).toHaveAttribute('data-color-mode', mode);
+        const link = page.locator('#ldw-consent .ldw-consent__link');
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Tab');
+        await expect(link).toBeFocused();
+        const scores = await page.evaluate(() => {
+          const panel = document.querySelector('#ldw-consent');
+          const cv = document.createElement('canvas').getContext('2d');
+          const lum = color => {
+            cv.clearRect(0, 0, 1, 1); cv.fillStyle = color; cv.fillRect(0, 0, 1, 1);
+            const [r, g, b] = [...cv.getImageData(0, 0, 1, 1).data].map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
+            return .2126*r + .7152*g + .0722*b;
+          };
+          const bg = lum(getComputedStyle(panel).backgroundColor);
+          const ratio = c => { const v=lum(c); return (Math.max(v,bg)+.05)/(Math.min(v,bg)+.05); };
+          const title = getComputedStyle(panel.querySelector('.ldw-consent__title'));
+          const link = getComputedStyle(panel.querySelector('.ldw-consent__link'));
+          return { title: ratio(title.color), link: ratio(link.color), focus: ratio(link.outlineColor), outline: link.outlineStyle };
+        });
+        expect(scores.title).toBeGreaterThanOrEqual(4.5);
+        expect(scores.link).toBeGreaterThanOrEqual(4.5);
+        expect(scores.focus).toBeGreaterThanOrEqual(3);
+        expect(scores.outline).not.toBe('none');
+        expect(vendorRequests(log)).toEqual([]);
+      } finally { await context.close(); }
     });
   }
 
