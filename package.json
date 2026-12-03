@@ -26,5 +26,10 @@
     "astro": "^7.4.7",
     "jsqr": "1.4.0",
     "wrangler": "^4.158.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.0"
+    }
   }
 }
