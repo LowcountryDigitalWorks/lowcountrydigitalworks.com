@@ -17,7 +17,7 @@ const ROUTES = ['/', '/about/', '/accessibility/', '/approach/', '/connect/', '/
   '/work/secure-exchange/', '/404.html'];
 const WIDTHS = [[1440, 900], [390, 844], [360, 780]];
 const VCARD = '/eddie-gugino-lowcountry-digital-works.vcf';
-const VCARD_SHA256 = '5201fcc755007f518e31de39e80cccd2915438f296b2af0796e9de019dc7b4ae';
+const VCARD_SHA256 = 'a5ced6c1699b951ac56452d3fb10f1659116e7728c58e7e3a0312bb35b1e92eb';
 const CONNECT_URL = 'https://lowcountrydigitalworks.com/connect/';
 const DARK_PAGE = 'rgb(13, 27, 37)'; // #0D1B25
 // Owner dark card spec (PR #140 c7178946132).
@@ -277,7 +277,7 @@ async function decodeElement(context, locator) {
   return r ? r.data : null;
 }
 
-test('k5f: the QR decodes in dark (wide and narrow opened) on its white plate, and the vCard bytes are unchanged', async ({ browser }) => {
+test('k5f: the QR decodes in dark (wide and narrow opened) on its white plate, and the vCard bytes match the pinned sha', async ({ browser }) => {
   for (const [os, choose] of [['dark', null], ['light', 'dark']]) {
     const wideCtx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: os });
     const wide = await wideCtx.newPage();

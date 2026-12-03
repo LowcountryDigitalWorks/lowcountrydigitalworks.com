@@ -132,12 +132,13 @@ export function extendHeadersFile(text) {
 
 // Inert event hooks for real anchors: spread into an <a> (`<a href=... {...ldw('contact_method_click', { method: 'sms', placement: 'footer' })}>`).
 // Returns NOTHING unless ANALYTICS_ENABLED=1, so a default (OFF) build is byte-identical to the base site. The adapter re-validates every value at click time.
-export function ldw(event, { method, service, placement }) {
+export function ldw(event, { method, service, placement, slot }) {
   if (!analyticsEnabled()) return {};
   const attrs = { 'data-ldw-event': event };
   if (method) attrs['data-ldw-method'] = method;
   if (service) attrs['data-ldw-service'] = service;
   attrs['data-ldw-placement'] = placement;
+  if (slot) attrs['data-ldw-slot'] = slot;
   return attrs;
 }
 

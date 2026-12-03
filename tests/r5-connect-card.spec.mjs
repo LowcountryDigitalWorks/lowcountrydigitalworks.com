@@ -9,8 +9,8 @@ import contact from '../src/data/contact.json' with { type: 'json' };
 test.skip(({ isMobile }) => isMobile, 'viewports are set per test');
 
 const VCARD = '/eddie-gugino-lowcountry-digital-works.vcf';
-// sha256 of public/eddie-gugino-lowcountry-digital-works.vcf (git blob 5c87536); k5d leaves the download bytes unchanged.
-const VCARD_SHA256 = '5201fcc755007f518e31de39e80cccd2915438f296b2af0796e9de019dc7b4ae';
+// sha256 of public/eddie-gugino-lowcountry-digital-works.vcf (k6: one TEL;TYPE=CELL,VOICE,TEXT and a counties-first NOTE).
+const VCARD_SHA256 = 'a5ced6c1699b951ac56452d3fb10f1659116e7728c58e7e3a0312bb35b1e92eb';
 const LOGO = '/brand/logo/lowcountry-digital-works-logo-horizontal-white.svg';
 // 320, 360, 375x667, 390, 768, 1440, then 1280x720 at 200% and 400% zoom (640x360 and 320x180 CSS px).
 const VIEWPORTS = [[320, 780, 1], [360, 780, 1], [375, 667, 1], [390, 844, 1], [768, 1024, 1], [1440, 900, 1], [640, 360, 2], [320, 180, 4]];
@@ -134,7 +134,7 @@ test('k5d (+k5e): keyboard reaches Save contact, Text, Call, Email, then the QR 
   }
 });
 
-test('k5d: the contact file download bytes are unchanged and it is still the only vCard source', async ({ page }) => {
+test('k5d/k6: the contact file download bytes match the pinned sha and it is still the only vCard source', async ({ page }) => {
   const res = await page.request.get(VCARD);
   expect(res.ok()).toBeTruthy();
   const body = Buffer.from(await res.body());

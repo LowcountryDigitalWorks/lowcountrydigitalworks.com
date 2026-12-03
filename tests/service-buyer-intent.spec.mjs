@@ -10,8 +10,11 @@ test('indexed Services hub explains operating web design and redesign scope with
   await expect(family.locator('a.svc-card__surface')).toContainText(
     'Web design and website redesign for small businesses: clear, accessible pages, customer-owned assets, and bounded Website Care when needed.',
   );
+  // k6: the card 01 surface and the 'Improve or build a website' CTA both go to /services/websites/.
   await expect(page.locator('.svc-card')).toHaveCount(4);
-  await expect(page.locator('.svc-card a[href="/services/websites/"]')).toHaveCount(1);
+  await expect(page.locator('.svc-card a.svc-card__surface[href="/services/websites/"]')).toHaveCount(1);
+  await expect(page.locator('.svc-card .svc-card__actions a[href="/services/websites/"]')).toHaveCount(1);
+  await expect(page.locator('.svc-card a[href="/services/websites/"]')).toHaveCount(2);
   await expect(page.locator('.svc-card a[href="/services/website-care/"]')).toHaveCount(1);
   await expect(page.locator('.svc-card a[href="/connect/"]')).toHaveCount(0);
   await expect(page).toHaveTitle('Website & Automation Services in Beaufort, SC | Lowcountry Digital Works');

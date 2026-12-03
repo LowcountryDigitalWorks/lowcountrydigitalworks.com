@@ -12,8 +12,11 @@ test('Services hub presents factual local service metadata without changing cano
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://lowcountrydigitalworks.com/services/');
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: 'Start with what your business needs to work better.' })).toBeVisible();
+  // k6: the card 01 surface and the 'Improve or build a website' CTA both go to /services/websites/.
   await expect(page.locator('.svc-card')).toHaveCount(4);
-  await expect(page.locator('.svc-card a[href="/services/websites/"]')).toHaveCount(1);
+  await expect(page.locator('.svc-card a.svc-card__surface[href="/services/websites/"]')).toHaveCount(1);
+  await expect(page.locator('.svc-card .svc-card__actions a[href="/services/websites/"]')).toHaveCount(1);
+  await expect(page.locator('.svc-card a[href="/services/websites/"]')).toHaveCount(2);
   await expect(page.locator('.svc-card a[href="/services/website-care/"]')).toHaveCount(1);
   await expect(page.locator('.svc-card a[href="/connect/"]')).toHaveCount(0);
 });

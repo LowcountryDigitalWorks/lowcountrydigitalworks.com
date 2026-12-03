@@ -12,8 +12,8 @@
    - Session replay (Clarity) only starts on an allowlisted route, after query/fragment text has been removed from the address bar (verified;
      it does not start if that fails) and only when document.referrer is empty, a bare origin or a clean same-origin allowlisted route.
    - Exactly one page_view: gtag config sends none (send_page_view:false) and this file sends one sanitized page_view per page load.
-   - Events come only from inert data-ldw-* attributes on real anchors (the links work with JavaScript off). Allowlisted low-cardinality values only:
-     no hrefs, phone numbers, emails, link text, query strings, fragments or form contents are ever sent.
+   - Events come only from inert data-ldw-* attributes on real anchors (the links work with JavaScript off). Allowlisted low-cardinality values only
+     (event, method, placement, service, optional slot): no hrefs, phone numbers, emails, link text, query strings, fragments or form contents are ever sent.
    - Revoking consent clears the stored choice, expires first-party analytics cookies and reloads the page so nothing keeps transmitting. */
 (function () {
   'use strict';
@@ -31,6 +31,7 @@
   var PLACEMENTS = ['connect_card', 'connect_actions', 'service_detail', 'mobile_bar', 'footer', 'discovery_hero', 'discovery_bottom', 'home_hero', 'home_cta_band', 'services_hub'];
   var SERVICES = ['websites', 'website-care', 'business-systems-automation', 'digital-ownership-platform-administration', 'technology-consulting'];
   var METHODS = { phone: 'tel:', sms: 'sms:', email: 'mailto:' };
+  var SLOTS = ['surface', 'primary', 'secondary'];
 
   var host = String(location.hostname).toLowerCase();
   var path = String(location.pathname).toLowerCase();
@@ -167,7 +168,7 @@
     });
   }
 
-  // ---- events (data-ldw-event / -method / -placement / -service on real anchors) ----
+  // ---- events (data-ldw-event / -method / -placement / -service / optional -slot on real anchors) ----
   function eventFor(anchor) {
     var name = anchor.getAttribute('data-ldw-event');
     if (!EVENTS[name]) return null;
@@ -182,7 +183,13 @@
     if (name === 'service_cta_click') {
       var service = anchor.getAttribute('data-ldw-service');
       if (SERVICES.indexOf(service) === -1) return null;
-      return { name: name, params: { service_id: service, placement: placement } };
+      var params = { service_id: service, placement: placement };
+      var slot = anchor.getAttribute('data-ldw-slot');
+      if (slot !== null && slot !== '') {
+        if (SLOTS.indexOf(slot) === -1) return null;
+        params.slot = slot;
+      }
+      return { name: name, params: params };
     }
     if (name === 'contact_card_download') {
       if (!/\.vcf(?:[?#]|$)/i.test(href)) return null;

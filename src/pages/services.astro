@@ -104,7 +104,7 @@ const showPreviewCareOptions = careOptionsPreviewEnabled();
               )}
             </div>
               <div class="svc-card__body">
-                <a class="svc-card__surface" href={family.primaryHref} {...ldwNav('service_card', Astro.url.pathname)} {...ldw('service_cta_click', { service: family.primaryHref.split('/').filter(Boolean).pop(), placement: 'services_hub' })}>
+                <a class="svc-card__surface" href={family.primaryHref} {...ldwNav('service_card', Astro.url.pathname)} {...ldw('service_cta_click', { service: family.primaryHref.split('/').filter(Boolean).pop(), placement: 'services_hub', slot: 'surface' })}>
                   <span class="svc-card__index" aria-hidden="true">
                     <span class="svc-card__icon"><Icon name={family.icon} size={24} /></span>
                     <span class="svc-card__kicker">{family.number} · {family.kicker}</span>
@@ -112,11 +112,13 @@ const showPreviewCareOptions = careOptionsPreviewEnabled();
                   <h3 class="svc-card__title">{family.name}</h3>
                   <p class="svc-card__prompt">{family.prompt}</p>
                   <p class="svc-card__desc">{family.description}</p>
-                  <span class="svc-card__cta">{family.primaryLabel} <span aria-hidden="true">→</span></span>
                 </a>
-                {family.secondaryHref && (
-                  <a class="svc-card__also" href={family.secondaryHref} {...ldwNav('service_card', Astro.url.pathname)}>Also: {family.secondaryLabel} <span aria-hidden="true">→</span></a>
-                )}
+                <div class="svc-card__actions">
+                  {family.secondaryHref && (
+                    <a class="svc-card__also" href={family.secondaryHref} {...ldwNav('service_card', Astro.url.pathname)} {...ldw('service_cta_click', { service: family.secondaryHref.split('/').filter(Boolean).pop(), placement: 'services_hub', slot: 'secondary' })}>{family.secondaryLabel} <span aria-hidden="true">→</span></a>
+                  )}
+                  <a class="svc-card__cta" href={family.primaryHref} {...ldw('service_cta_click', { service: family.primaryHref.split('/').filter(Boolean).pop(), placement: 'services_hub', slot: 'primary' })}>{family.primaryLabel} <span aria-hidden="true">→</span></a>
+                </div>
               </div>
             </div>
           ))}

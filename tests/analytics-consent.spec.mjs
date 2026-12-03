@@ -78,6 +78,14 @@ async function setup(browser, { viewport, gpc = false, javaScriptEnabled = true,
 
 const collects = (log) => log.filter((e) => /^www\.google-analytics\.com$/.test(new URL(e.url).hostname) && e.url.includes('/g/collect')).map((e) => Object.fromEntries(new URL(e.url).searchParams));
 const events = (log, name) => collects(log).filter((c) => c.en === name);
+
+/** L1 (Challenger k6c): after poll hits the expected count, wait briefly and re-check
+    so a mutant that fires the same event twice is killed. */
+async function expectExactEventCount(page, log, name, n) {
+  await expect.poll(() => events(log, name).length).toBe(n);
+  await page.waitForTimeout(400);
+  expect(events(log, name).length, `no duplicate ${name} after settle`).toBe(n);
+}
 const vendorRequests = (log) => log.map((e) => e.url);
 const stored = (page) => page.evaluate((k) => window.localStorage.getItem(k), STORE);
 const settle = (page, ms = 1200) => page.waitForLoadState('load').then(() => page.waitForTimeout(ms));
@@ -247,7 +255,9 @@ test.describe('events and PII', () => {
     ['/', 'a[data-ldw-placement="home_hero"]', 'contact_method_click', { method: 'sms', placement: 'home_hero' }],
     ['/', 'footer a[data-ldw-method="phone"]', 'contact_method_click', { method: 'phone', placement: 'footer' }],
     ['/', 'footer a[data-ldw-method="email"]', 'contact_method_click', { method: 'email', placement: 'footer' }],
-    ['/services/', 'a.svc-card__surface[data-ldw-service="websites"]', 'service_cta_click', { service_id: 'websites', placement: 'services_hub' }],
+    ['/services/', 'a.svc-card__surface[data-ldw-service="websites"]', 'service_cta_click', { service_id: 'websites', placement: 'services_hub', slot: 'surface' }],
+    ['/services/', '.svc-card__actions a.svc-card__cta[data-ldw-service="websites"]', 'service_cta_click', { service_id: 'websites', placement: 'services_hub', slot: 'primary' }],
+    ['/services/', 'a.svc-card__also[data-ldw-service="website-care"]', 'service_cta_click', { service_id: 'website-care', placement: 'services_hub', slot: 'secondary' }],
     ['/services/technology-consulting/', 'a[data-ldw-placement="service_detail"]', 'service_cta_click', { service_id: 'technology-consulting', placement: 'service_detail' }],
     ['/services/website-care/', 'a[data-ldw-placement="service_detail"]', 'service_cta_click', { service_id: 'website-care', placement: 'service_detail' }],
     ['/discovery/', 'a[data-ldw-placement="discovery_hero"]', 'discovery_handoff_click', { destination: 'dashform', placement: 'discovery_hero' }],
@@ -259,10 +269,10 @@ test.describe('events and PII', () => {
       await ACCEPT(page, log, route);
       const before = events(log, name).length;
       await page.locator(selector).first().click();
-      await expect.poll(() => events(log, name).length).toBe(before + 1);
+      await expectExactEventCount(page, log, name, before + 1);
       const sent = events(log, name).at(-1);
       const params = Object.fromEntries(Object.entries(sent).filter(([k]) => k.startsWith('ep.')).map(([k, v]) => [k.slice(3), v]));
-      const own = Object.fromEntries(Object.entries(params).filter(([k]) => ['method', 'placement', 'service_id', 'destination', 'transport_type'].includes(k)));
+      const own = Object.fromEntries(Object.entries(params).filter(([k]) => ['method', 'placement', 'service_id', 'destination', 'slot', 'transport_type'].includes(k)));
       expect(own).toEqual({ ...expected, transport_type: 'beacon' });
       await context.close();
     });
@@ -272,12 +282,16 @@ test.describe('events and PII', () => {
     const { context, page, log } = await setup(browser);
     try {
       await ACCEPT(page, log, '/');
-      const link = page.locator('.desktop-nav a[href="/services/"]');
+      // Role/name locator stays valid after the test rewrites href (a[href="/services/"] would not).
+      const link = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Services', exact: true });
       await expect(link).toHaveAttribute('data-ldw-nav-placement', 'header');
-      await link.evaluate(a => { a.href = '/services/?marker=fictional%40example.test#private-fragment'; a.addEventListener('click', e => e.preventDefault()); });
+      await link.evaluate(a => {
+        a.href = '/services/?marker=fictional%40example.test#private-fragment';
+        a.addEventListener('click', e => e.preventDefault(), true);
+      });
       await link.focus();
-      await link.press('Enter');
-      await expect.poll(() => events(log, 'internal_navigation_click').length).toBe(1);
+      await link.press('Enter', { noWaitAfter: true });
+      await expectExactEventCount(page, log, 'internal_navigation_click', 1);
       const sent = events(log, 'internal_navigation_click')[0];
       expect(sent).toMatchObject({'ep.source_route':'/', 'ep.destination_route':'/services/', 'ep.placement':'header', 'ep.transport_type':'beacon'});
       expect(JSON.stringify(sent)).not.toMatch(/fictional|private-fragment/);
@@ -289,8 +303,8 @@ test.describe('events and PII', () => {
     try {
       await ACCEPT(page, log, '/services/');
       await page.locator('a.svc-card__surface[data-ldw-service="websites"]').first().click();
-      await expect.poll(() => events(log, 'service_cta_click').length).toBe(1);
-      await expect.poll(() => events(log, 'internal_navigation_click').length).toBe(1);
+      await expectExactEventCount(page, log, 'service_cta_click', 1);
+      await expectExactEventCount(page, log, 'internal_navigation_click', 1);
       expect(events(log, 'internal_navigation_click')[0]).toMatchObject({'ep.source_route':'/services/', 'ep.destination_route':'/services/websites/', 'ep.placement':'service_card'});
     } finally { await context.close(); }
   });
@@ -311,9 +325,33 @@ test.describe('events and PII', () => {
     const { context, page, log } = await setup(browser, { viewport: { width: 390, height: 844 } });
     await ACCEPT(page, log, '/');
     await page.locator('.mobile-contact-bar a[data-ldw-method="sms"]').click();
-    await expect.poll(() => events(log, 'contact_method_click').length).toBe(1);
+    await expectExactEventCount(page, log, 'contact_method_click', 1);
     expect(events(log, 'contact_method_click')[0]).toMatchObject({ 'ep.method': 'sms', 'ep.placement': 'mobile_bar' });
     await context.close();
+  });
+
+  test('L2: Website Care also-link carries data-ldw-nav-placement service_card', async ({ browser }) => {
+    const { context, page } = await setup(browser);
+    try {
+      await page.goto('/services/');
+      const care = page.locator('a.svc-card__also').first();
+      await expect(care).toHaveAttribute('href', '/services/website-care/');
+      await expect(care).toHaveAttribute('data-ldw-nav-placement', 'service_card');
+    } finally { await context.close(); }
+  });
+
+  test('L2: data-ldw-nav-placement and data-ldw-slot coexist on the Websites surface and Website Care also-link', async ({ browser }) => {
+    const { context, page } = await setup(browser);
+    try {
+      await page.goto('/services/');
+      const surface = page.locator('a.svc-card__surface[data-ldw-service="websites"]').first();
+      const care = page.locator('a.svc-card__also').first();
+      await expect(surface).toHaveAttribute('data-ldw-nav-placement', 'service_card');
+      await expect(surface).toHaveAttribute('data-ldw-slot', 'surface');
+      await expect(care).toHaveAttribute('href', '/services/website-care/');
+      await expect(care).toHaveAttribute('data-ldw-nav-placement', 'service_card');
+      await expect(care).toHaveAttribute('data-ldw-slot', 'secondary');
+    } finally { await context.close(); }
   });
 
   test('PII: no phone number, email, href, link text, query string, fragment or form content in any request', async ({ browser }) => {
@@ -350,8 +388,9 @@ test.describe('events and PII', () => {
       mk('<a id="t4" href="https://example.com/" data-ldw-event="discovery_handoff_click" data-ldw-placement="discovery_hero">x</a>');
       mk('<a id="t5" href="/connect/" data-ldw-event="service_cta_click" data-ldw-service="secret-project-x" data-ldw-placement="services_hub">x</a>');
       mk('<a id="t6" href="/x.pdf" data-ldw-event="contact_card_download" data-ldw-placement="connect_card">x</a>');
+      mk('<a id="t7" href="/services/websites/" data-ldw-event="service_cta_click" data-ldw-service="websites" data-ldw-placement="services_hub" data-ldw-slot="hero_banner">x</a>');
     });
-    for (const id of ['t1', 't2', 't3', 't4', 't5', 't6']) await page.locator('#' + id).click();
+    for (const id of ['t1', 't2', 't3', 't4', 't5', 't6', 't7']) await page.locator('#' + id).click();
     await page.waitForTimeout(800);
     expect(collects(log).length).toBe(before);
     await context.close();
