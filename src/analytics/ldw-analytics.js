@@ -4,14 +4,12 @@
    - Runs only on the production hostnames baked in at build, and never on excluded private routes (/share, /admin, /api).
    - Before an affirmative choice NOTHING from Google or Microsoft is loaded or requested. Only the consent banner (first-party DOM) is shown.
    - Consent lives in first-party localStorage only (key ldw-consent-v1). Global Privacy Control (navigator.globalPrivacyControl) is treated as "reject" until the visitor chooses.
-   - Analytics category: Google tag (direct gtag, GA4) + the GTM container (container must not contain a GA4/Google tag). ad_storage, ad_user_data and ad_personalization stay denied.
-   - Session-replay category (separate toggle): Microsoft Clarity, with forms, inputs and contact links masked.
-   - URLs sent to GA4 carry no visitor-supplied text: page_location, page_path and a same-origin page_referrer use a route from the build's own
-     route allowlist (ROUTES, generated from the emitted pages) or "/other/" for anything else (404s, typed or crafted paths). Query strings and
-     fragments are always dropped. A cross-site referrer is reduced to its origin plus "/", never its path.
-   - Session replay (Clarity) only starts on an allowlisted route, after query/fragment text has been removed from the address bar (verified;
-     it does not start if that fails) and only when document.referrer is empty, a bare origin or a clean same-origin allowlisted route.
-   - Exactly one page_view: gtag config sends none (send_page_view:false) and this file sends one sanitized page_view per page load.
+   - Analytics category: a single upgraded Google Tag Manager container (published v2) with the approved GA4 destination.
+     The container owns the initial page_view; the adapter does not send another. Advertising consent stays denied.
+   - Both categories require the exact canonical public path, a safe referrer, and a verified clean address BEFORE loading any vendor script.
+     Unknown/private paths, unsafe referrers and failed URL cleanup skip collection for this page. Query strings and non-anchor fragments
+     are removed; legitimate in-page anchors are preserved. No raw URL attribution is collected.
+   - Session replay (Clarity) is separately opted in, with forms, inputs and contact links masked.
    - Events come only from inert data-ldw-* attributes on real anchors (the links work with JavaScript off). Allowlisted low-cardinality values only
      (event, method, placement, service, optional slot): no hrefs, phone numbers, emails, link text, query strings, fragments or form contents are ever sent.
    - Revoking consent clears the stored choice, expires first-party analytics cookies and reloads the page so nothing keeps transmitting. */
@@ -79,7 +77,7 @@
   }
 
   function loadAnalytics() {
-    if (loaded.analytics) return;
+    if (loaded.analytics || !safeVendorPage()) return;
     loaded.analytics = true;
     var pageLocation = location.origin + routePath;
     var pageReferrer = safeReferrer();
@@ -89,38 +87,33 @@
     window.gtag('consent', 'update', { analytics_storage: 'granted' });
     window.gtag('js', new Date());
     window.gtag('config', GA4_ID, {
-      send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_flags: 'SameSite=Lax;Secure',
+      page_path: routePath,
       page_location: pageLocation,
       page_referrer: pageReferrer
     });
-    window.gtag('event', 'page_view', { page_location: pageLocation, page_referrer: pageReferrer, page_path: routePath, page_title: document.title });
-    addScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA4_ID));
-    // GTM container only. A GA4/Google tag inside the container would double-count page views.
+    // Published container v2 owns the initial view. Never add a second loader or manual page_view.
     window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
     addScript('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(GTM_ID));
   }
 
-  // Clarity records the live URL itself and has no URL override, so (L1): it never starts on a non-allowlisted path, and before it starts any
-  // query string is removed from the address bar, as is any fragment that is not a plain in-page anchor id. Nothing on this site uses queries.
-  // DEV04 F2: returns true only when the address bar is verified clean afterwards. If the History API is missing, throws, or leaves the
-  // query/fragment in place, it returns false and Clarity does not start (fail closed).
-  function cleanAddressForReplay() {
+  // Both SDKs may read the live URL independently of adapter overrides. Remove queries and non-anchor fragments
+  // before either SDK starts. If the History API is absent, throws or does not actually clean the address, fail closed.
+  function cleanAddressForVendor() {
     var keepHash = /^#[a-z][a-z0-9-]{0,63}$/.test(location.hash) && document.getElementById(location.hash.slice(1)) ? location.hash : '';
     if (!location.search && location.hash === keepHash) return true;
     try {
       if (!window.history || typeof window.history.replaceState !== 'function') return false;
       window.history.replaceState(window.history.state, '', location.pathname + keepHash);
     } catch (e) { return false; }
-    return location.search === '' && location.hash === keepHash && safePath(location.pathname) === routePath;
+    return location.search === '' && location.hash === keepHash && location.pathname === routePath;
   }
 
-  // DEV04 F3: Clarity reads document.referrer itself, and its URL masking does not cover referrers. Replay starts only when the referrer is
-  // empty, a bare origin, or a same-origin allowlisted route with no query or fragment. Anything else skips replay for this page load
-  // (analytics, which only ever sends safeReferrer(), is unaffected).
-  function referrerSafeForReplay() {
+  // Both SDKs may read document.referrer independently of configuration. Accept only no referrer, a bare external
+  // origin or an exact canonical same-origin public route; otherwise skip both tools for this page.
+  function referrerSafeForVendor() {
     var raw = String(document.referrer || '');
     if (!raw) return true;
     var r;
@@ -131,11 +124,17 @@
     return raw === r.origin + '/';
   }
 
+  // Vendor SDKs can read live browser values independently of gtag overrides.
+  function safeVendorPage() {
+    return routePath !== OTHER && location.pathname === routePath &&
+      referrerSafeForVendor() && cleanAddressForVendor();
+  }
+
   var clarityBlocked = false;
   function loadClarity() {
     if (loaded.clarity || clarityBlocked) return;
     if (routePath === OTHER) return;
-    if (!referrerSafeForReplay() || !cleanAddressForReplay()) { clarityBlocked = true; return; }
+    if (!safeVendorPage()) { clarityBlocked = true; return; }
     loaded.clarity = true;
     var mask = document.querySelectorAll('form, input, textarea, select, a[href^="tel:"], a[href^="sms:"], a[href^="mailto:"]');
     for (var i = 0; i < mask.length; i++) mask[i].setAttribute('data-clarity-mask', 'True');

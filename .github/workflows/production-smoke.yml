@@ -2,6 +2,15 @@ name: Production smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      analytics_expected:
+        description: Expected production analytics state (match deployed build)
+        required: true
+        type: choice
+        default: 'off'
+        options:
+          - 'off'
+          - 'on'
 
 permissions:
   contents: read
@@ -31,4 +40,5 @@ jobs:
       - name: Run read-only production smoke
         env:
           PRODUCTION_BASE_URL: https://lowcountrydigitalworks.com
+          PRODUCTION_ANALYTICS_EXPECTED: ${{ inputs.analytics_expected == 'on' && '1' || '0' }}
         run: node scripts/production-smoke.mjs

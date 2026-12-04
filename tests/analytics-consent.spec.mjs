@@ -15,12 +15,12 @@ test.skip(!TEST_BUILD, 'needs ANALYTICS_ENABLED=1 + ANALYTICS_TEST_BUILD=1 + ANA
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 const STORE = 'ldw-consent-v1';
 
-// Stub vendor scripts. The gtag.js stub models how the real library builds each hit (r3, L4): parameters from 'set' apply to every hit,
-// parameters from 'config' apply to every later hit for that stream, and an event's own parameters win over both. 'config' itself sends a
-// page_view unless send_page_view is false. Like the real library it also sends dl/dr/dt, falling back to the LIVE document URL, referrer and
+// Stub the published GTM v2 container: it owns the automatic initial view and reads live URL/referrer before config overrides. Parameters from set apply to every hit,
+// parameters from 'config' apply to later hits, and event parameters win. Config does not own the initial view in this stub;
+// GTM initialization sends it independently. Like the real library it also sends dl/dr/dt, falling back to the LIVE document URL, referrer and
 // title when nothing set page_location/page_referrer/page_title, so a missing or raw override shows up as a leak in a later event too.
 // All stub traffic goes to the real vendor hostnames and is fulfilled locally.
-const GTAG_STUB = `(function(){
+const GOOGLE_EVENT_STUB = `(function(){
   var globals={}, cfg={}, sequence=0;
   function send(name,params){var q=new URLSearchParams();q.set('v','2');q.set('tid','G-127KLSQHRB');q.set('en',name);q.set('_ldw_stub_seq',String(++sequence));
     var all=Object.assign({},globals,cfg,params||{}); delete all.send_page_view;
@@ -29,12 +29,13 @@ const GTAG_STUB = `(function(){
     new Image().src='https://www.google-analytics.com/g/collect?'+q.toString(); }
   function handle(e){var a=Array.prototype.slice.call(e);
     if(a[0]==='set'&&a[1]&&typeof a[1]==='object')Object.assign(globals,a[1]);
-    if(a[0]==='config'){cfg=Object.assign({},a[2]||{}); if(!a[2]||a[2].send_page_view!==false)send('page_view',{});}
+    if(a[0]==='config'){cfg=Object.assign({},a[2]||{});}
+    if(e&&e.event==='gtm.js')send('page_view',{page_location:location.href,page_referrer:document.referrer});
     if(a[0]==='event')send(a[1],a[2]);}
   var dl=window.dataLayer; dl.forEach(handle); var push=dl.push.bind(dl); dl.push=function(){Array.prototype.slice.call(arguments).forEach(handle); return push.apply(null,arguments);};
-  window.__gtagStub=1;
+  window.__gtmStub=1;
 })();`;
-const GTM_STUB = `window.__gtmStub=1;new Image().src='https://www.googletagmanager.com/a?id=GTM-WZJ8HHKK';`;
+const GTM_STUB = GOOGLE_EVENT_STUB + `window.__gtmStub=1;new Image().src='https://www.googletagmanager.com/a?id=GTM-WZJ8HHKK';`;
 const CLARITY_TAG_STUB = `window.__clarityTagStub=1;var s=document.createElement('script');s.async=true;s.src='https://scripts.clarity.ms/0.8.30/clarity.js';document.head.appendChild(s);`;
 // DEV04 F3: like the real SDK (whose URL masking does not cover referrers), the runtime stub tries to record the live URL and document.referrer
 // in its collect request, so a leaky load shows up in the intercepted log.
@@ -50,7 +51,7 @@ async function intercept(context, log) {
     log.push(entry);
     if (LOG) { mkdirSync(path.dirname(LOG), { recursive: true }); appendFileSync(LOG, JSON.stringify({ ...entry, test: test.info().title }) + '\n'); }
     if (!known) return route.abort();
-    if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js') return js(GTAG_STUB);
+    if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtag/js') return route.abort();
     if (url.hostname === 'www.googletagmanager.com' && url.pathname === '/gtm.js') return js(GTM_STUB);
     if (url.hostname === 'www.clarity.ms' && url.pathname.startsWith('/tag/')) return js(CLARITY_TAG_STUB);
     if (url.hostname === 'scripts.clarity.ms') return js(CLARITY_RUNTIME_STUB);
@@ -152,27 +153,29 @@ test.describe('reject', () => {
 });
 
 test.describe('accept', () => {
-  test('Accept all: gtag, GTM and Clarity load once, consent keeps ad signals denied, exactly one page_view per page, one request set per tool', async ({ browser }) => {
+  test('Accept all: single GTM and Clarity load once, consent keeps ad signals denied, exactly one page_view per page, one request set per tool', async ({ browser }) => {
     const { context, page, log } = await setup(browser);
     await page.goto('/connect/?utm_source=x&email=a%40b.com#frag');
     await page.getByRole('button', { name: 'Accept all' }).click();
     await expect.poll(() => vendorRequests(log).some((u) => u.includes('scripts.clarity.ms')) && events(log, 'page_view').length).toBe(1);
     await settle(page, 1500);
     const urls = vendorRequests(log);
-    expect(urls.filter((u) => u.includes('/gtag/js?id=G-127KLSQHRB')).length).toBe(1);
+    expect(urls.filter((u) => u.includes('/gtag/js?id=G-127KLSQHRB')).length).toBe(0);
     expect(urls.filter((u) => u.includes('/gtm.js?id=GTM-WZJ8HHKK')).length).toBe(1);
     expect(urls.filter((u) => u === 'https://www.clarity.ms/tag/zabyszkk6y').length).toBe(1);
     expect(urls.some((u) => u.includes('scripts.clarity.ms'))).toBe(true);
-    expect(events(log, 'page_view').length, 'exactly one page_view (automatic config page_view is disabled)').toBe(1);
+    expect(events(log, 'page_view').length, 'exactly one page_view (container owns initial view)').toBe(1);
     const dl = await page.evaluate(() => window.dataLayer.map((x) => JSON.stringify(Array.from(x))));
     const consent = dl.map((x) => JSON.parse(x)).filter((x) => x[0] === 'consent');
     expect(consent).toEqual([['consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' }], ['consent', 'update', { analytics_storage: 'granted' }]]);
     expect(dl.join(' ')).not.toMatch(/"(?:ad_storage|ad_user_data|ad_personalization)":"granted"/);
     const config = dl.map((x) => JSON.parse(x)).find((x) => x[0] === 'config');
-    expect(config[2]).toMatchObject({ send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+    expect(config[2]).toMatchObject({ allow_google_signals: false, allow_ad_personalization_signals: false });
+    expect(config[2]).not.toHaveProperty('send_page_view');
+    expect(dl.map(x=>JSON.parse(x)).filter(x=>x[0]==='event' && x[1]==='page_view')).toEqual([]);
     expect(await page.evaluate(() => document.querySelectorAll('form[data-clarity-mask="True"]').length >= 0 && document.querySelectorAll('a[href^="tel:"]:not([data-clarity-mask="True"])').length)).toBe(0);
     expect(await cspViolations(page), 'every request the stubs make is inside the CSP allowlist').toEqual([]);
-    expect(await page.evaluate(() => [window.__gtagStub, window.__gtmStub, window.__clarityTagStub, window.__clarityRuntimeStub])).toEqual([1, 1, 1, 1]);
+    expect(await page.evaluate(() => [window.__gtagStub, window.__gtmStub, window.__clarityTagStub, window.__clarityRuntimeStub])).toEqual([undefined, 1, 1, 1]);
     // second page: one more page_view, nothing duplicated
     await page.goto('/services/');
     await expect.poll(() => events(log, 'page_view').length, { timeout: 10000 }).toBe(2);
@@ -232,7 +235,7 @@ test.describe('revoke', () => {
     await page.getByLabel(/Session replay/).uncheck();
     await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Save choices' }).click()]);
     const mark = log.length;
-    await expect.poll(() => vendorRequests(log).slice(mark).some((u) => u.includes('/gtag/js'))).toBe(true);
+    await expect.poll(() => vendorRequests(log).slice(mark).some((u) => u.includes('/gtm.js'))).toBe(true);
     await settle(page, 1500);
     expect(vendorRequests(log).slice(mark).some((u) => /clarity|bing/.test(u))).toBe(false);
     expect(await page.evaluate(() => typeof window.clarity)).toBe('undefined');
@@ -410,7 +413,7 @@ test.describe('events and PII', () => {
 });
 
 // M1: the route allowlist baked into the loader. Every GA4 parameter that carries a URL (dl, dr, ep.page_location, ep.page_path,
-// ep.page_referrer) must be a known route of this build or /other/; no segment of a visitor-supplied path may appear in ANY vendor request.
+// ep.page_referrer) must be safe; unknown current paths never start a vendor. No visitor-supplied path may appear in ANY vendor request.
 test.describe('route allowlist (M1)', () => {
   const ORIGIN = 'http://127.0.0.1:4321';
   const consentAll = (page) => page.evaluate((k) => window.localStorage.setItem(k, JSON.stringify({ v: 1, a: 1, c: 1, t: Date.now() })), STORE);
@@ -423,20 +426,15 @@ test.describe('route allowlist (M1)', () => {
     ['unknown route (404 page)', '/this-page-does-not-exist/', /this-page|does-not-exist/],
   ];
   for (const [label, rawPath, leak] of PII_PATHS) {
-    test(`${label}: GA4 gets /other/ for page_location, page_path and dl; no raw path segment in any request; no session replay`, async ({ browser }) => {
+    test(`${label}: both vendors fail closed on unknown paths`, async ({ browser }) => {
       const { context, page, log } = await setup(browser);
       const res = await page.goto(rawPath);
       if (label.startsWith('unknown')) expect(res.status(), 'served by the 404 page').toBe(404);
       await consentAll(page);
       await page.reload();
-      await expect.poll(() => events(log, 'page_view').length, { timeout: 10000 }).toBe(1);
-      await settle(page, 1500);
-      const pv = events(log, 'page_view')[0];
-      expect(urlParams(pv)).toMatchObject({ dl: ORIGIN + '/other/', page_location: ORIGIN + '/other/', page_path: '/other/' });
-      for (const c of collects(log)) for (const [k, v] of Object.entries(urlParams(c))) expect(v, k).not.toMatch(leak);
-      const text = decodeURIComponent(vendorRequests(log).join('\n'));
-      expect(text, 'no vendor request carries the raw path').not.toMatch(leak);
-      expect(vendorRequests(log).filter((u) => /clarity\.ms|bing\.com/.test(u)), 'Clarity never starts on a non-allowlisted path').toEqual([]);
+      await settle(page, 5000);
+      expect(vendorRequests(log)).toEqual([]);
+      expect(await page.evaluate(() => typeof window.gtag)).toBe('undefined');
       await context.close();
     });
   }
@@ -476,10 +474,10 @@ test.describe('route allowlist (M1)', () => {
     await context.close();
   });
 
-  test('r3 Referer header: every cross-site request carries only the bare origin, from an allowlisted page with a query and from a PII path', async ({ browser }) => {
+  test('r3 Referer header: every cross-site request from a cleaned allowlisted page carries only the bare origin', async ({ browser }) => {
     const { context, page, log } = await setup(browser);
     await consentBeforeLoad(context);
-    for (const p of ['/services/websites/?email=a%40b.com&phone=8435551234#frag', '/contact/foo@bar.com']) {
+    for (const p of ['/services/websites/?email=a%40b.com&phone=8435551234#frag']) {
       const mark = log.length;
       await page.goto(p);
       await expect.poll(() => events(log.slice(mark), 'page_view').length, { timeout: 10000 }).toBe(1);
@@ -492,41 +490,38 @@ test.describe('route allowlist (M1)', () => {
     await context.close();
   });
 
-  test('r3 config carry-over: a later event with no page parameters on a PII path still reports /other/ (raw config page_location would leak)', async ({ browser }) => {
+  test('unknown route never initializes the Google SDK', async ({ browser }) => {
     const { context, page, log } = await setup(browser);
     await consentBeforeLoad(context);
     await page.goto('/contact/foo@bar.com');
-    await expect.poll(() => events(log, 'page_view').length, { timeout: 10000 }).toBe(1);
-    const ev = await probe(page, log, 'scroll');
-    expect({ dl: ev.dl, page_location: ev['ep.page_location'] }).toEqual({ dl: ORIGIN + '/other/', page_location: ORIGIN + '/other/' });
-    expect(decodeURIComponent(vendorRequests(log).join('\n'))).not.toMatch(/foo|bar\.com|@/);
+    await settle(page, 5000);
+    expect(vendorRequests(log)).toEqual([]);
+    expect(await page.evaluate(() => typeof window.gtag)).toBe('undefined');
     await context.close();
   });
 
   test('r3 config carry-over: after a same-origin hop from a page with a query, later events report the referrer without it (raw config page_referrer would leak)', async ({ browser }) => {
     const { context, page, log } = await setup(browser);
-    await consentBeforeLoad(context, 0); // analytics only: Clarity's address-bar clean-up does not run, so the query stays in the URL
+    await consentBeforeLoad(context, 0); // analytics only also cleans the address
     await page.goto('/services/websites/?email=a%40b.com&phone=8435551234');
     await expect.poll(() => events(log, 'page_view').length, { timeout: 10000 }).toBe(1);
     await page.evaluate(() => { window.location.href = '/connect/'; });
     await page.waitForURL('**/connect/');
     await expect.poll(() => events(log, 'page_view').length, { timeout: 10000 }).toBe(2);
-    expect(await page.evaluate(() => document.referrer), 'precondition: the browser exposes the query in the same-origin referrer').toContain('email=a%40b.com');
+    expect(await page.evaluate(() => document.referrer)).toBe(ORIGIN + '/services/websites/');
     const ev = await probe(page, log, 'scroll');
     expect({ dr: ev.dr, page_referrer: ev['ep.page_referrer'] }).toEqual({ dr: ORIGIN + '/services/websites/', page_referrer: ORIGIN + '/services/websites/' });
     expect(decodeURIComponent(vendorRequests(log).join('\n'))).not.toMatch(/a@b\.com|8435551234|email=|phone=/);
     await context.close();
   });
 
-  test('r3 cross-site referrer: GA4 gets only the external origin, on page_view and on later events (a full external referrer would leak)', async ({ browser }) => {
+  test('unsafe external referrer blocks both vendors despite consent', async ({ browser }) => {
     const { context, page, log } = await setup(browser);
     await consentBeforeLoad(context);
     await page.goto('/services/', { referer: 'https://www.google.com/search?q=john+smith+8435551234' });
-    await expect.poll(() => events(log, 'page_view').length, { timeout: 10000 }).toBe(1);
-    expect(await page.evaluate(() => document.referrer), 'precondition: the page sees the full external referrer').toContain('google.com/search');
-    const ev = await probe(page, log, 'scroll');
-    for (const c of [events(log, 'page_view')[0], ev]) expect({ dr: c.dr, page_referrer: c['ep.page_referrer'] }).toEqual({ dr: 'https://www.google.com/', page_referrer: 'https://www.google.com/' });
-    expect(decodeURIComponent(vendorRequests(log).join('\n'))).not.toMatch(/john|smith|8435551234|search\?q/i);
+    expect(await page.evaluate(() => document.referrer)).toContain('google.com/search');
+    await settle(page, 5000);
+    expect(vendorRequests(log)).toEqual([]);
     await context.close();
   });
 
@@ -595,21 +590,23 @@ test.describe('route allowlist (M1)', () => {
     ['throws', () => { history.replaceState = function () { throw new DOMException('blocked', 'SecurityError'); }; }],
     ['is unavailable', () => { history.replaceState = undefined; }],
     ['silently does nothing', () => { history.replaceState = function () {}; }],
+    ['rewrites to noncanonical path', () => { const original = history.replaceState.bind(history); history.replaceState = function (state, title) { original(state, title, '/CONNECT/'); }; }],
   ]) {
-    test(`DEV04 F2: Clarity fails closed when history.replaceState ${label}: no Clarity tag, runtime, beacon or cookie, nothing leaks, GA4 still runs`, async ({ browser }) => {
+    test(`DEV04 F2: Clarity fails closed when history.replaceState ${label}: no Clarity tag, runtime, beacon or cookie, both vendors stay OFF`, async ({ browser }) => {
       const { context, page, log } = await setup(browser);
       await consentBeforeLoad(context, 1);
       await context.addInitScript(patch);
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
       await page.goto('/connect/?email=placeholder%40example.test#untrusted');
-      await expect.poll(() => events(log, 'page_view').length, { timeout: 10000 }).toBe(1);
       await settle(page, 5000);
-      expect(page.url(), 'precondition: the query is still in the address bar').toContain('email=placeholder');
+      if (label === 'rewrites to noncanonical path') expect(new URL(page.url()).pathname).toBe('/CONNECT/');
+      else expect(page.url(), 'precondition: the query is still in the address bar').toContain('email=placeholder');
       expect(clarityHits(log).map((e) => e.url)).toEqual([]);
       expect(await clarityState(page)).toEqual({ clarity: 'undefined', tag: 0, runtime: 0, scripts: 0 });
       expect(await clarityCookies(context)).toEqual([]);
       expect(decodeURIComponent(vendorRequests(log).join('\n'))).not.toMatch(/placeholder|example\.test|untrusted|email=/);
+      expect(vendorRequests(log)).toEqual([]);
       expect(errors).toEqual([]);
       await context.close();
     });
@@ -627,34 +624,24 @@ test.describe('route allowlist (M1)', () => {
     await context.close();
   });
 
-  test('DEV04 F3: allowed route with a query, same-origin hop, then Clarity opt-in: Clarity does not load and the stub never sees the query', async ({ browser }) => {
+  test('DEV04 F3: unsafe same-origin referrer blocks both tools', async ({ browser }) => {
     const { context, page, log } = await setup(browser);
-    await consentBeforeLoad(context, 0); // analytics only, so the query stays in the first address
-    await page.goto('/services/websites/?email=placeholder%40example.test&phone=8435551234');
-    await expect.poll(() => events(log, 'page_view').length, { timeout: 10000 }).toBe(1);
-    await page.evaluate(() => { window.location.href = '/connect/'; });
-    await page.waitForURL('**/connect/');
-    await expect.poll(() => events(log, 'page_view').length, { timeout: 10000 }).toBe(2);
-    expect(await page.evaluate(() => document.referrer), 'precondition: the same-origin referrer carries the query').toContain('email=placeholder');
-    await optInViaBanner(page);
-    expect(JSON.parse(await stored(page))).toMatchObject({ a: 1, c: 1 });
-    await settle(page, 3000);
-    expect(clarityHits(log).map((e) => e.url)).toEqual([]);
+    await consentBeforeLoad(context, 1);
+    await page.goto('/connect/', { referer: ORIGIN + '/services/?email=placeholder%40example.test' });
+    expect(await page.evaluate(() => document.referrer)).toContain('email=placeholder');
+    await settle(page, 5000);
+    expect(vendorRequests(log)).toEqual([]);
     expect(await clarityState(page)).toEqual({ clarity: 'undefined', tag: 0, runtime: 0, scripts: 0 });
-    expect(decodeURIComponent(vendorRequests(log).join('\n'))).not.toMatch(/placeholder|example\.test|8435551234|email=|phone=/);
     await context.close();
   });
 
-  test('DEV04 F3: an external referrer with a path and query keeps Clarity off for that page load; GA4 gets only the origin', async ({ browser }) => {
+  test('DEV04 F3: external referrer with path and query blocks both tools', async ({ browser }) => {
     const { context, page, log } = await setup(browser);
     await consentBeforeLoad(context, 1);
     await page.goto('/services/', { referer: 'https://www.example.com/search?q=john+smith+8435551234' });
-    await expect.poll(() => events(log, 'page_view').length, { timeout: 10000 }).toBe(1);
-    expect(await page.evaluate(() => document.referrer), 'precondition: the page sees the full external referrer').toContain('search?q=');
+    expect(await page.evaluate(() => document.referrer)).toContain('search?q=');
     await settle(page, 5000);
-    expect(clarityHits(log).map((e) => e.url)).toEqual([]);
-    expect(events(log, 'page_view')[0].dr).toBe('https://www.example.com/');
-    expect(decodeURIComponent(vendorRequests(log).join('\n'))).not.toMatch(/john|smith|8435551234|search\?q/i);
+    expect(vendorRequests(log)).toEqual([]);
     await context.close();
   });
 
