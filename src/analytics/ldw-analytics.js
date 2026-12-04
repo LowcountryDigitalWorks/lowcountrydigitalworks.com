@@ -201,7 +201,10 @@
 
   function expireCookies(keep) {
     keep = keep || { a: false, c: false };
-    var names = document.cookie.split(';').map(function (c) { return c.split('=')[0].trim(); });
+    // Browser policy or storage access may throw. Cleanup is best effort; denial and SDK unload must not depend on it.
+    var names;
+    try { names = document.cookie.split(';').map(function (c) { return c.split('=')[0].trim(); }); }
+    catch (e) { return; }
     var owned = /^(_ga(_[A-Za-z0-9]+)?|_gid|_gat(_[A-Za-z0-9_]+)?|_gcl_[a-z]+|_clck|_clsk|CLID|ANONCHK|MR|MUID|SM)$/;
     var domains = ['', '; domain=' + host, '; domain=.' + host.replace(/^www\./, '')];
     names.forEach(function (n) {
@@ -210,8 +213,8 @@
       if ((google && keep.a) || (!google && keep.c)) return;
       domains.forEach(function (d) {
         var expired = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; path=/' + d;
-        document.cookie = expired;
-        document.cookie = expired + '; Secure; SameSite=Lax';
+        try { document.cookie = expired; } catch (e) { /* continue other variants and cookies */ }
+        try { document.cookie = expired + '; Secure; SameSite=Lax'; } catch (e) { /* retry on next init */ }
       });
     });
   }
@@ -334,8 +337,10 @@
     choiceRevision++;
     window['ga-disable-' + GA4_ID] = true;
     loaded.analytics = false;
-    expireCookies();
-    window.location.reload();
+    loaded.clarity = false;
+    // The old SDK runtime must be discarded even when cookie cleanup is unavailable.
+    try { expireCookies(); }
+    finally { window.location.reload(); }
   }
 
   // Other tabs may revoke while this tab is idle, visible, or in the back-forward cache.

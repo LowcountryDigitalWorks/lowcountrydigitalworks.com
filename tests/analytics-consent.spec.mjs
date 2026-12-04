@@ -254,6 +254,63 @@ test.describe('revoke', () => {
     await context.close();
   });
 
+  for (const fault of ['getter', 'setter', 'expiry setter']) {
+    test(`late cookie ${fault} failure cannot interrupt revocation`, async ({ browser }) => {
+      const { context, page, log } = await setup(browser);
+      try {
+        await page.goto('/services/');
+        await page.getByRole('button', { name: 'Accept all' }).click();
+        await expect.poll(() => events(log, 'page_view').length).toBe(1);
+        await expect.poll(() => page.evaluate(() => window.__clarityRuntimeStub)).toBe(1);
+        await settle(page, 1000);
+        await context.addCookies([{ name: '_ga_127KLSQHRB', value: 'synthetic', url: 'http://127.0.0.1:4321' }, { name: '_clck', value: 'synthetic', url: 'http://127.0.0.1:4321' }]);
+        await page.evaluate(mode => {
+          const descriptor = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
+          Object.defineProperty(document, 'cookie', {
+            configurable: true,
+            get() {
+              if (mode === 'getter') throw Error('synthetic cookie getter refusal');
+              return descriptor.get.call(document);
+            },
+            set(value) {
+              if (mode === 'setter' || (mode === 'expiry setter' && /^_ga.*Max-Age=0/.test(value))) throw Error('synthetic cookie setter refusal');
+              descriptor.set.call(document, value);
+            }
+          });
+        }, fault);
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        await page.getByRole('link', { name: 'Privacy choices' }).click();
+        const mark = log.length;
+        await Promise.all([page.waitForEvent('load', { timeout: 8000 }), page.getByRole('button', { name: 'Reject all' }).click()]);
+        await settle(page, 5000);
+        expect(await page.evaluate(() => [typeof window.gtag, typeof window.clarity, typeof window.__clarityRuntimeStub])).toEqual(['undefined', 'undefined', 'undefined']);
+        expect((await context.cookies()).filter(c => /_ga|_clck/.test(c.name))).toEqual([]);
+        expect(log.length).toBe(mark);
+        expect(errors).toEqual([]);
+      } finally { await context.close(); }
+    });
+  }
+
+  test('cookie getter refusal during initialization does not prevent the banner or enable vendors', async ({ browser }) => {
+    const { context, page, log } = await setup(browser);
+    try {
+      await context.addInitScript(key => {
+        localStorage.setItem(key, JSON.stringify({v:1,a:1,c:1,t:Date.now()}));
+        Object.defineProperty(document, 'cookie', { configurable: true, get() { throw Error('synthetic cookie getter refusal'); } });
+      }, STORE);
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto('/services/');
+      await expect(page.getByRole('region', { name: 'Your privacy choices' })).toBeVisible({ timeout: 5000 });
+      await page.getByRole('button', { name: 'Accept all' }).click();
+      await settle(page, 5000);
+      expect(vendorRequests(log)).toEqual([]);
+      expect(await page.evaluate(() => [typeof window.gtag, typeof window.clarity])).toEqual(['undefined', 'undefined']);
+      expect(errors).toEqual([]);
+    } finally { await context.close(); }
+  });
+
   test('revocation in another tab unloads both SDKs and never grants automatically', async ({ browser }) => {
     const { context, page, log } = await setup(browser);
     await page.goto('/services/');
