@@ -3,18 +3,16 @@
    Behaviour (Basic Consent Mode with hard script-load gating):
    - Runs only on the production hostnames baked in at build, and never on excluded private routes (/share, /admin, /api).
    - Before an affirmative choice NOTHING from Google or Microsoft is loaded or requested. Only the consent banner (first-party DOM) is shown.
-   - Consent lives in first-party localStorage only (key ldw-consent-v1). Global Privacy Control (navigator.globalPrivacyControl) is treated as "reject" until the visitor chooses.
-   - Analytics category: Google tag (direct gtag, GA4) + the GTM container (container must not contain a GA4/Google tag). ad_storage, ad_user_data and ad_personalization stay denied.
-   - Session-replay category (separate toggle): Microsoft Clarity, with forms, inputs and contact links masked.
-   - URLs sent to GA4 carry no visitor-supplied text: page_location, page_path and a same-origin page_referrer use a route from the build's own
-     route allowlist (ROUTES, generated from the emitted pages) or "/other/" for anything else (404s, typed or crafted paths). Query strings and
-     fragments are always dropped. A cross-site referrer is reduced to its origin plus "/", never its path.
-   - Session replay (Clarity) only starts on an allowlisted route, after query/fragment text has been removed from the address bar (verified;
-     it does not start if that fails) and only when document.referrer is empty, a bare origin or a clean same-origin allowlisted route.
-   - Exactly one page_view: gtag config sends none (send_page_view:false) and this file sends one sanitized page_view per page load.
+   - Consent is saved in first-party localStorage; deny-only session storage and an essential first-party fallback cookie can protect failed revocations. Global Privacy Control (navigator.globalPrivacyControl) is treated as "reject" until the visitor chooses.
+   - Analytics category: a single upgraded Google Tag Manager container (published v2) with the approved GA4 destination.
+     The container owns the initial page_view; the adapter does not send another. Advertising consent stays denied.
+   - Both categories require the exact canonical public path, a safe referrer, and a verified clean address BEFORE loading any vendor script.
+     Unknown/private paths, unsafe referrers and failed URL cleanup skip collection for this page. Query strings and non-anchor fragments
+     are removed; legitimate in-page anchors are preserved. No raw URL attribution is collected.
+   - Session replay (Clarity) is separately opted in, with forms, inputs and contact links masked.
    - Events come only from inert data-ldw-* attributes on real anchors (the links work with JavaScript off). Allowlisted low-cardinality values only
      (event, method, placement, service, optional slot): no hrefs, phone numbers, emails, link text, query strings, fragments or form contents are ever sent.
-   - Revoking consent clears the stored choice, expires first-party analytics cookies and reloads the page so nothing keeps transmitting. */
+   - Revocation records the new choice, expires denied-category cookies and reloads to unload SDKs. Unwritable consent storage fails closed. */
 (function () {
   'use strict';
   var HOSTS = /*__ANALYTICS_HOSTS__*/[];
@@ -24,6 +22,8 @@
   var GTM_ID = 'GTM-WZJ8HHKK';
   var CLARITY_ID = 'zabyszkk6y';
   var STORE_KEY = 'ldw-consent-v1';
+  var DENY_KEY = STORE_KEY + '-denied';
+  var denyChannel = null;
   var MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
   var EXCLUDED = ['/share', '/admin', '/api'];
 
@@ -39,19 +39,59 @@
   for (var x = 0; x < EXCLUDED.length; x++) if (path === EXCLUDED[x] || path.indexOf(EXCLUDED[x] + '/') === 0) return;
 
   var loaded = { analytics: false, clarity: false };
+  var choiceRevision = 0;
   var banner = null;
   var boxes = null;
   var opener = null;
 
-  function readChoice() {
+  // Deny-only first-party fallback: never carries a grant, identifier, or vendor data.
+  function deniedCookie() {
+    return document.cookie.split(';').some(function (part) { return part.trim() === DENY_KEY + '=1'; });
+  }
+  function setDenyCookie(deny) {
     try {
-      var c = JSON.parse(window.localStorage.getItem(STORE_KEY));
-      if (c && c.v === 1 && typeof c.t === 'number' && Date.now() - c.t < MAX_AGE_MS) return { a: c.a === 1, c: c.c === 1 };
-    } catch (e) { /* storage unavailable: treated as no stored choice */ }
+      document.cookie = DENY_KEY + '=' + (deny ? '1' : '') + '; path=/; SameSite=Lax; Max-Age=' +
+        (deny ? '31536000' : '0') + (location.protocol === 'https:' ? '; Secure' : '');
+      return deniedCookie() === deny;
+    } catch (e) { return false; }
+  }
+
+  // A previously saved opt-in is usable only while storage is writable and the saved value round-trips.
+  // A deny-only session marker protects reloads if a failed revocation cannot erase the old local choice.
+  function readChoice() {
+    try { if (deniedCookie()) return { a: false, c: false }; } catch (e) { return null; }
+    try {
+      if (window.sessionStorage.getItem(DENY_KEY) === '1') return { a: false, c: false };
+    } catch (e) { /* local persistence is checked separately */ }
+    try {
+      var raw = window.localStorage.getItem(STORE_KEY);
+      var c = JSON.parse(raw);
+      if (c && c.v === 1 && typeof c.t === 'number' && Date.now() - c.t < MAX_AGE_MS) {
+        if (c.a === 1 || c.c === 1) {
+          window.localStorage.setItem(STORE_KEY, raw);
+          if (window.localStorage.getItem(STORE_KEY) !== raw) return null;
+        }
+        return { a: c.a === 1, c: c.c === 1 };
+      }
+    } catch (e) { /* storage unavailable: fail closed */ }
     return null;
   }
   function writeChoice(a, c) {
-    try { window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, a: a ? 1 : 0, c: c ? 1 : 0, t: Date.now() })); } catch (e) { /* not persisted */ }
+    try {
+      var raw = JSON.stringify({ v: 1, a: a ? 1 : 0, c: c ? 1 : 0, t: Date.now() });
+      window.localStorage.setItem(STORE_KEY, raw);
+      if (window.localStorage.getItem(STORE_KEY) !== raw) return false;
+      if (!setDenyCookie(false)) return false;
+      try { window.sessionStorage.removeItem(DENY_KEY); } catch (e) { /* readback below fails closed */ }
+      var saved = readChoice();
+      return !!saved && saved.a === a && saved.c === c;
+    } catch (e) { return false; }
+  }
+  function forgetChoice() {
+    setDenyCookie(true);
+    if (denyChannel) { try { denyChannel.postMessage('deny'); } catch (e) { /* optional channel */ } }
+    try { window.sessionStorage.setItem(DENY_KEY, '1'); } catch (e) { /* best effort */ }
+    try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* next init checks writeability */ }
   }
 
   function addScript(src) {
@@ -79,7 +119,7 @@
   }
 
   function loadAnalytics() {
-    if (loaded.analytics) return;
+    if (loaded.analytics || !safeVendorPage()) return;
     loaded.analytics = true;
     var pageLocation = location.origin + routePath;
     var pageReferrer = safeReferrer();
@@ -89,38 +129,33 @@
     window.gtag('consent', 'update', { analytics_storage: 'granted' });
     window.gtag('js', new Date());
     window.gtag('config', GA4_ID, {
-      send_page_view: false,
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_flags: 'SameSite=Lax;Secure',
+      page_path: routePath,
       page_location: pageLocation,
       page_referrer: pageReferrer
     });
-    window.gtag('event', 'page_view', { page_location: pageLocation, page_referrer: pageReferrer, page_path: routePath, page_title: document.title });
-    addScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(GA4_ID));
-    // GTM container only. A GA4/Google tag inside the container would double-count page views.
+    // Published container v2 owns the initial view. Never add a second loader or manual page_view.
     window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
     addScript('https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(GTM_ID));
   }
 
-  // Clarity records the live URL itself and has no URL override, so (L1): it never starts on a non-allowlisted path, and before it starts any
-  // query string is removed from the address bar, as is any fragment that is not a plain in-page anchor id. Nothing on this site uses queries.
-  // DEV04 F2: returns true only when the address bar is verified clean afterwards. If the History API is missing, throws, or leaves the
-  // query/fragment in place, it returns false and Clarity does not start (fail closed).
-  function cleanAddressForReplay() {
+  // Both SDKs may read the live URL independently of adapter overrides. Remove queries and non-anchor fragments
+  // before either SDK starts. If the History API is absent, throws or does not actually clean the address, fail closed.
+  function cleanAddressForVendor() {
     var keepHash = /^#[a-z][a-z0-9-]{0,63}$/.test(location.hash) && document.getElementById(location.hash.slice(1)) ? location.hash : '';
     if (!location.search && location.hash === keepHash) return true;
     try {
       if (!window.history || typeof window.history.replaceState !== 'function') return false;
       window.history.replaceState(window.history.state, '', location.pathname + keepHash);
     } catch (e) { return false; }
-    return location.search === '' && location.hash === keepHash && safePath(location.pathname) === routePath;
+    return location.search === '' && location.hash === keepHash && location.pathname === routePath;
   }
 
-  // DEV04 F3: Clarity reads document.referrer itself, and its URL masking does not cover referrers. Replay starts only when the referrer is
-  // empty, a bare origin, or a same-origin allowlisted route with no query or fragment. Anything else skips replay for this page load
-  // (analytics, which only ever sends safeReferrer(), is unaffected).
-  function referrerSafeForReplay() {
+  // Both SDKs may read document.referrer independently of configuration. Accept only no referrer, a bare external
+  // origin or an exact canonical same-origin public route; otherwise skip both tools for this page.
+  function referrerSafeForVendor() {
     var raw = String(document.referrer || '');
     if (!raw) return true;
     var r;
@@ -131,11 +166,17 @@
     return raw === r.origin + '/';
   }
 
+  // Vendor SDKs can read live browser values independently of gtag overrides.
+  function safeVendorPage() {
+    return routePath !== OTHER && location.pathname === routePath &&
+      referrerSafeForVendor() && cleanAddressForVendor();
+  }
+
   var clarityBlocked = false;
   function loadClarity() {
     if (loaded.clarity || clarityBlocked) return;
     if (routePath === OTHER) return;
-    if (!referrerSafeForReplay() || !cleanAddressForReplay()) { clarityBlocked = true; return; }
+    if (!safeVendorPage()) { clarityBlocked = true; return; }
     loaded.clarity = true;
     var mask = document.querySelectorAll('form, input, textarea, select, a[href^="tel:"], a[href^="sms:"], a[href^="mailto:"]');
     for (var i = 0; i < mask.length; i++) mask[i].setAttribute('data-clarity-mask', 'True');
@@ -158,13 +199,23 @@
     else window.addEventListener('load', schedule, { once: true });
   }
 
-  function expireCookies() {
-    var names = document.cookie.split(';').map(function (c) { return c.split('=')[0].trim(); });
+  function expireCookies(keep) {
+    keep = keep || { a: false, c: false };
+    // Browser policy or storage access may throw. Cleanup is best effort; denial and SDK unload must not depend on it.
+    var names;
+    try { names = document.cookie.split(';').map(function (c) { return c.split('=')[0].trim(); }); }
+    catch (e) { return; }
     var owned = /^(_ga(_[A-Za-z0-9]+)?|_gid|_gat(_[A-Za-z0-9_]+)?|_gcl_[a-z]+|_clck|_clsk|CLID|ANONCHK|MR|MUID|SM)$/;
     var domains = ['', '; domain=' + host, '; domain=.' + host.replace(/^www\./, '')];
     names.forEach(function (n) {
       if (!n || !owned.test(n)) return;
-      domains.forEach(function (d) { document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d; });
+      var google = /^_(?:ga|gid|gat|gcl)/.test(n);
+      if ((google && keep.a) || (!google && keep.c)) return;
+      domains.forEach(function (d) {
+        var expired = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0; path=/' + d;
+        try { document.cookie = expired; } catch (e) { /* continue other variants and cookies */ }
+        try { document.cookie = expired + '; Secure; SameSite=Lax'; } catch (e) { /* retry on next init */ }
+      });
     });
   }
 
@@ -282,14 +333,42 @@
     if (focusBack && opener && opener.focus) opener.focus();
   }
 
+  function unloadVendors() {
+    choiceRevision++;
+    window['ga-disable-' + GA4_ID] = true;
+    loaded.analytics = false;
+    loaded.clarity = false;
+    // The old SDK runtime must be discarded even when cookie cleanup is unavailable.
+    try { expireCookies(); }
+    finally { window.location.reload(); }
+  }
+
+  // Other tabs may revoke while this tab is idle, visible, or in the back-forward cache.
+  // Never start a tool merely because another tab granted it.
+  function reconcileChoice(forceDeny) {
+    choiceRevision++;
+    var current = forceDeny ? { a: false, c: false } : (readChoice() || { a: false, c: false });
+    if ((loaded.analytics && !current.a) || (loaded.clarity && !current.c)) unloadVendors();
+  }
+
   function commit(a, c) {
+    choiceRevision++;
     var before = readChoice() || { a: false, c: false };
-    writeChoice(a, c);
-    var revoked = (before.a && !a) || (before.c && !c);
+    var saved = writeChoice(a, c);
+    if (!saved) {
+      forgetChoice();
+      a = false; c = false;
+    }
+    var revoked = ((before.a || loaded.analytics) && !a) || ((before.c || loaded.clarity) && !c);
     if (revoked) {
-      // Scripts already running cannot be unloaded: clear first-party cookies and reload with nothing loaded.
+      // Reload to unload SDKs; init also expires denied-category cookies after the old runtime is gone.
+      unloadVendors();
+      return;
+    }
+    if (!saved) {
       expireCookies();
-      window.location.reload();
+      closeBanner(true);
+      announce('Privacy choices could not be saved. Optional tools remain off.');
       return;
     }
     closeBanner(true);
@@ -356,8 +435,29 @@
   function init() {
     var choice = readChoice();
     if (!choice && navigator.globalPrivacyControl === true) { writeChoice(false, false); choice = { a: false, c: false }; }
+    expireCookies(choice);
     if (!choice) openBanner(false);
-    else whenIdle(function () { applyChoice(choice); });
+    else {
+      var revision = choiceRevision;
+      whenIdle(function () {
+        if (choiceRevision !== revision) return;
+        var current = readChoice();
+        if (current) applyChoice(current);
+      });
+    }
+    window.addEventListener('storage', function (e) {
+      if (e.key === STORE_KEY || e.key === null) reconcileChoice(false);
+    });
+    try {
+      if (typeof BroadcastChannel === 'function') {
+        denyChannel = new BroadcastChannel('ldw-consent-denials');
+        denyChannel.onmessage = function (e) { if (e.data === 'deny') reconcileChoice(true); };
+      }
+    } catch (e) { /* storage and lifecycle events remain available */ }
+    window.addEventListener('pageshow', function (e) { if (e.persisted) reconcileChoice(false); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && (loaded.analytics || loaded.clarity)) reconcileChoice(false);
+    });
     window.addEventListener('resize', setHeight);
     document.addEventListener('click', function (e) {
       var o = e.target && e.target.closest ? e.target.closest('[data-ldw-consent-open]') : null;

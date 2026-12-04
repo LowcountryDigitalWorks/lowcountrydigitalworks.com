@@ -73,9 +73,18 @@ Cloudflare account access and the existing Worker context were re-verified befor
 
 ## Analytics and CSP
 
-The public site intentionally does not use analytics or tracking. The repository CSP therefore does not permit Cloudflare Web Analytics/RUM, Google Fonts, or other third-party script/style/font origins.
+The repository defaults to analytics OFF. The approved optional analytics kit (Google Tag Manager with its GA4 destination, and separately consented Microsoft Clarity) is emitted only when the production build explicitly uses `ANALYTICS_ENABLED=1`. A source merge alone does not authorize activation. The ON build extends only the specific CSP directives in `src/lib/analytics-config.mjs`. The loader checks its production hostname allowlist, exact canonical public route, safe referrer and clean address before any third-party script starts. Query strings are removed before collection; unknown routes are not tracked.
 
-Cloudflare Web Analytics/RUM automatic injection should remain disabled unless analytics is separately approved. If `static.cloudflareinsights.com/beacon.min.js` appears in the browser console, disable the Web Analytics/RUM automatic setup in Cloudflare rather than weakening the repository CSP to allow the beacon.
+Cloudflare Web Analytics/RUM automatic injection remains outside this consent-controlled kit and must remain disabled unless separately qualified and approved. Do not weaken the CSP to allow an unapproved beacon. Preserve unrelated Cloudflare, DNS, email, Secure Share and Care pricing configuration.
+
+### Controlled analytics release
+
+- Verify the exact source head, independent acceptance, hosted checks and production deployment baseline before changing the production build gate. The production hostname list must exclude every preview/test host; unset `ANALYTICS_TEST_BUILD`, `ANALYTICS_TEST_EXTRA_HOSTS` and `CARE_OPTIONS_PREVIEW`.
+- Verify the published GTM container still has a single GA4 initialization tag, unwanted automatic events and user-provided data disabled, and Clarity's strict masking and cookie consent mode. Re-run intercepted real-SDK proof after any material provider change. Never install an additional Google or Clarity loader from a provider dashboard.
+- Capture the current Worker version/deployment and build configuration for rollback; change only the approved production analytics build gate. Do not make a production deployment from a test build.
+- After the release, dispatch the read-only Production smoke workflow with `analytics_expected=on` (or run the script with `PRODUCTION_ANALYTICS_EXPECTED=1`). A default dispatch expects OFF. Verify root/privacy/secure routes, consent, CSP, Care pricing OFF and exactly one clean Google initial page view in a controlled browser.
+- Verify a controlled, explicitly consented, non-sensitive test visit reaches the intended provider destinations. Provider reporting delay or empty reports are not a PASS. Record exact source/build/deployment, validation, provider readback and limitations; do not treat synthetic data as real business activity.
+- If validation fails, restore the captured known-good OFF build/deployment and reset the production build gate to OFF; rerun the OFF smoke, verify the live site and record the rollback. Do not alter unrelated infrastructure or remove account secrets.
 
 The site source uses local/system font fallbacks and does not require Google Fonts to render correctly.
 

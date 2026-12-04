@@ -6,8 +6,11 @@
 .ldw-consent__title { margin: 0 0 .35rem; font-size: 1.1rem; line-height: 1.25; }
 .ldw-consent__text { margin: 0 0 .5rem; }
 .ldw-consent__text--small { font-size: .85rem; }
+/* The panel keeps a fixed light surface in both appearance modes. Scope ink and focus to the panel, not the site-wide dark palette. */
+html[data-dir="l"] .ldw-consent .ldw-consent__title { color: #12263a; }
+html[data-dir="l"] .ldw-consent .ldw-consent__link, html[data-dir="l"] .ldw-consent .ldw-consent__link:hover { color: #12263a; text-decoration: underline; text-underline-offset: 2px; }
 .ldw-consent__link { color: #12263a; text-decoration: underline; text-underline-offset: 2px; }
-.ldw-consent__link:focus-visible, .ldw-consent__btn:focus-visible, .ldw-consent input:focus-visible { outline: 3px solid #235d8c; outline-offset: 3px; }
+html[data-dir="l"] .ldw-consent .ldw-consent__link:focus-visible, html[data-dir="l"] .ldw-consent .ldw-consent__btn:focus-visible, html[data-dir="l"] .ldw-consent input:focus-visible { outline: 3px solid #235d8c; outline-offset: 3px; }
 .ldw-consent__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .6rem; }
 .ldw-consent__btn { min-height: 44px; padding: .55rem .9rem; border: 2px solid #12263a; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
 .ldw-consent__btn--choice, .ldw-consent__btn--save { background: #12263a; color: #f3efe6; }
