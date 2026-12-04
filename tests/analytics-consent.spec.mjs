@@ -200,6 +200,103 @@ test.describe('accept', () => {
 });
 
 test.describe('revoke', () => {
+  test('unwritable consent storage refuses opt-in and never starts either SDK', async ({ browser }) => {
+    const { context, page, log } = await setup(browser);
+    await context.addInitScript(() => { Storage.prototype.setItem = function () { throw new Error('synthetic storage refusal'); }; });
+    await page.goto('/services/');
+    await page.getByRole('button', { name: 'Accept all' }).click();
+    await settle(page, 1500);
+    expect(vendorRequests(log)).toEqual([]);
+    expect(await page.evaluate(() => [typeof window.gtag, typeof window.clarity])).toEqual(['undefined', 'undefined']);
+    expect((await context.cookies()).map(c => [c.name,c.value])).toEqual([[STORE + '-denied','1']]);
+    await context.close();
+  });
+
+  test('storage failure after activation revokes live SDKs and clears owned cookies', async ({ browser }) => {
+    const { context, page, log } = await setup(browser);
+    await page.goto('/services/');
+    await page.getByRole('button', { name: 'Accept all' }).click();
+    await expect.poll(() => events(log, 'page_view').length).toBe(1);
+    await expect.poll(() => vendorRequests(log).some(u => u.includes('scripts.clarity.ms'))).toBe(true);
+    await context.addCookies([{ name: '_ga_127KLSQHRB', value: 'synthetic', url: 'http://127.0.0.1:4321' }, { name: '_clck', value: 'synthetic', url: 'http://127.0.0.1:4321' }]);
+    await page.evaluate(() => { Storage.prototype.setItem = function () { throw new Error('synthetic storage refusal'); }; });
+    await page.getByRole('link', { name: 'Privacy choices' }).click();
+    await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Reject all' }).click()]);
+    const mark = log.length;
+    await settle(page, 1800);
+    expect(await page.evaluate(() => [typeof window.gtag, typeof window.clarity])).toEqual(['undefined', 'undefined']);
+    expect((await context.cookies()).filter(c => /_ga|_clck/.test(c.name))).toEqual([]);
+    expect(log.length).toBe(mark);
+    expect(await stored(page)).toBeNull();
+    await context.close();
+  });
+
+  test('failed read/write/remove revocation survives storage recovery without restoring a stale grant', async ({ browser }) => {
+    const { context, page, log } = await setup(browser);
+    await page.goto('/services/');
+    await page.getByRole('button', { name: 'Accept all' }).click();
+    await expect.poll(() => events(log, 'page_view').length).toBe(1);
+    await page.evaluate(() => {
+      for (const method of ['getItem','setItem','removeItem']) Storage.prototype[method] = function () { throw Error('synthetic total storage failure'); };
+    });
+    await page.getByRole('link', { name: 'Privacy choices' }).click();
+    await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Reject all' }).click()]);
+    const mark = log.length;
+    await settle(page, 5000);
+    expect(JSON.parse(await stored(page))).toMatchObject({a:1,c:1}); // old grant remains; deny cookie takes precedence
+    expect((await context.cookies()).map(c => [c.name,c.value])).toEqual([[STORE + '-denied','1']]);
+    expect(await page.evaluate(() => [typeof window.gtag,typeof window.clarity])).toEqual(['undefined','undefined']);
+    expect(log.length).toBe(mark);
+    await page.getByRole('link', { name: 'Privacy choices' }).click();
+    await page.getByRole('button', { name: 'Accept all' }).click();
+    await expect.poll(() => events(log, 'page_view').length).toBe(2);
+    expect((await context.cookies()).some(c => c.name===STORE+'-denied')).toBe(false);
+    await context.close();
+  });
+
+  test('revocation in another tab unloads both SDKs and never grants automatically', async ({ browser }) => {
+    const { context, page, log } = await setup(browser);
+    await page.goto('/services/');
+    await page.getByRole('button', { name: 'Accept all' }).click();
+    await expect.poll(() => events(log,'page_view').length).toBe(1);
+    const second=await context.newPage();
+    await second.goto('/connect/');
+    await expect.poll(() => events(log,'page_view').length).toBe(2);
+    await second.getByRole('link',{name:'Privacy choices'}).click();
+    await second.getByRole('button',{name:'Reject all'}).click();
+    await expect.poll(() => page.evaluate(() => [typeof window.gtag,typeof window.clarity])).toEqual(['undefined','undefined']);
+    await expect.poll(() => second.evaluate(() => [typeof window.gtag,typeof window.clarity])).toEqual(['undefined','undefined']);
+    const mark=log.length;
+    await settle(page,1500);
+    expect(log.length).toBe(mark);
+    await second.getByRole('link',{name:'Privacy choices'}).click();
+    await second.getByRole('button',{name:'Accept all'}).click();
+    await expect.poll(() => events(log,'page_view').length).toBe(3);
+    expect(await page.evaluate(() => typeof window.gtag)).toBe('undefined');
+    await context.close();
+  });
+
+  test('revocation cancels a pending idle initialization from a saved grant', async ({ browser }) => {
+    const { context, page, log } = await setup(browser);
+    await context.addInitScript(k => {
+      if (!sessionStorage.getItem('seeded')) {
+        localStorage.setItem(k,JSON.stringify({v:1,a:1,c:1,t:Date.now()}));
+        sessionStorage.setItem('seeded','1');
+      }
+      window.requestIdleCallback = fn => { window.__ldwPendingIdle=fn; return 1; };
+    },STORE);
+    await page.goto('/services/');
+    await expect.poll(() => page.evaluate(() => typeof window.__ldwPendingIdle)).toBe('function');
+    await page.getByRole('link',{name:'Privacy choices'}).click();
+    await Promise.all([page.waitForEvent('load'),page.getByRole('button',{name:'Reject all'}).click()]);
+    await expect.poll(() => page.evaluate(() => typeof window.__ldwPendingIdle)).toBe('function');
+    await page.evaluate(() => window.__ldwPendingIdle());
+    await settle(page,1000);
+    expect(vendorRequests(log)).toEqual([]);
+    expect(await page.evaluate(() => [typeof window.gtag,typeof window.clarity])).toEqual(['undefined','undefined']);
+    await context.close();
+  });
+
   test('footer Privacy choices reopens the banner; turning tools off clears cookies, reloads clean and stops all transmission', async ({ browser }) => {
     const { context, page, log } = await setup(browser, { cookies: [{ name: '_ga', value: 'GA1.1.1', url: 'http://127.0.0.1:4321' }, { name: '_ga_127KLSQHRB', value: 'x', url: 'http://127.0.0.1:4321' }, { name: '_clck', value: 'y', url: 'http://127.0.0.1:4321' }, { name: 'unrelated', value: 'keep', url: 'http://127.0.0.1:4321' }] });
     await page.goto('/connect/');
