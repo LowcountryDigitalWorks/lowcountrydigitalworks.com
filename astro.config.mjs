@@ -43,10 +43,10 @@ export default defineConfig({
           const hosts = analyticsHosts();
           if (!template.includes('/*__ANALYTICS_HOSTS__*/[]')) throw new Error('analytics loader template lost its host placeholder');
           if (!template.includes('/*__ANALYTICS_ROUTES__*/[]')) throw new Error('analytics loader template lost its route placeholder');
-          // Route allowlist generated from what this build emitted (M1): unknown paths are reported as /other/.
+          // Route allowlist generated from what this build emitted (M1): unknown paths fail closed.
           const htmlFiles = (await readdir(dir, { recursive: true })).filter((f) => f.endsWith('.html'));
           const routes = analyticsRoutes(htmlFiles);
-          // Pages reported as /other/ (404.html, which also serves unknown routes) send only the origin as referrer (r3).
+          // Unlisted pages (404.html, which also serves unknown routes) send only the origin as referrer (r3).
           for (const f of otherRoutePages(htmlFiles, routes)) {
             const url = new URL(f, dir);
             await writeFile(url, addOtherReferrerMeta(await readFile(url, 'utf8')));
