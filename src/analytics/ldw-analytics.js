@@ -87,11 +87,13 @@
       return !!saved && saved.a === a && saved.c === c;
     } catch (e) { return false; }
   }
-  function forgetChoice() {
-    setDenyCookie(true);
-    if (denyChannel) { try { denyChannel.postMessage('deny'); } catch (e) { /* optional channel */ } }
+  function forgetChoice(broadcast) {
+    // Persist denial in this tab before notifying peers. Receiving tabs also persist it,
+    // without rebroadcasting, so a stale shared grant cannot revive on their next load.
     try { window.sessionStorage.setItem(DENY_KEY, '1'); } catch (e) { /* best effort */ }
+    setDenyCookie(true);
     try { window.localStorage.removeItem(STORE_KEY); } catch (e) { /* next init checks writeability */ }
+    if (broadcast !== false && denyChannel) { try { denyChannel.postMessage('deny'); } catch (e) { /* optional channel */ } }
   }
 
   function addScript(src) {
@@ -347,6 +349,7 @@
   // Never start a tool merely because another tab granted it.
   function reconcileChoice(forceDeny) {
     choiceRevision++;
+    if (forceDeny) forgetChoice(false);
     var current = forceDeny ? { a: false, c: false } : (readChoice() || { a: false, c: false });
     if ((loaded.analytics && !current.a) || (loaded.clarity && !current.c)) unloadVendors();
   }

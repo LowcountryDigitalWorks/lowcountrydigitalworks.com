@@ -311,6 +311,69 @@ test.describe('revoke', () => {
     } finally { await context.close(); }
   });
 
+  for (const receiver of ['active', 'idle']) {
+    test(`cross-tab combined persistence failure keeps ${receiver} receiver denied after reload`, async ({ browser }) => {
+      const { context, page, log } = await setup(browser);
+      try {
+        await page.goto('/services/');
+        await page.getByRole('button', {name:'Accept all'}).click();
+        await expect.poll(() => events(log,'page_view').length).toBe(1);
+        await expect.poll(() => page.evaluate(() => window.__clarityRuntimeStub)).toBe(1);
+        const second = await context.newPage();
+        if (receiver === 'idle') await second.addInitScript(() => {
+          window.requestIdleCallback = fn => { window.__ldwPendingIdle=fn; return 1; };
+        });
+        await second.goto('/connect/');
+        if (receiver === 'active') {
+          await expect.poll(() => events(log,'page_view').length).toBe(2);
+          await expect.poll(() => second.evaluate(() => window.__clarityRuntimeStub)).toBe(1);
+        } else await expect.poll(() => second.evaluate(() => typeof window.__ldwPendingIdle)).toBe('function');
+        // Faults are per document; B receives the denial despite no shared persisted update.
+        const fault = () => {
+          for (const name of ['setItem','removeItem']) {
+            const original=Storage.prototype[name];
+            Storage.prototype[name]=function(...args) {
+              if(this===localStorage) throw Error('synthetic localStorage refusal');
+              return original.apply(this,args);
+            };
+          }
+          const descriptor=Object.getOwnPropertyDescriptor(Document.prototype,'cookie');
+          Object.defineProperty(document,'cookie',{configurable:true,get(){return descriptor.get.call(document)},set(){throw Error('synthetic cookie setter refusal')}});
+        };
+        await page.evaluate(fault);
+        // B also cannot update shared state while receiving the broadcast; its own session marker must survive.
+        await second.evaluate(fault);
+        await second.evaluate(() => {
+          window.__ldwDenyReceived=0;
+          const observer=new BroadcastChannel('ldw-consent-denials');
+          observer.onmessage=e=>{if(e.data==='deny')window.__ldwDenyReceived++};
+          window.__ldwObserver=observer;
+        });
+        await page.getByRole('link',{name:'Privacy choices'}).click();
+        const mark=log.length;
+        const receiverReload=receiver==='active' ? second.waitForEvent('load',{timeout:10000}) : Promise.resolve();
+        await Promise.all([receiverReload,page.waitForEvent('load',{timeout:10000}),page.getByRole('button',{name:'Reject all'}).click()]);
+        if(receiver==='idle') {
+          await expect.poll(()=>second.evaluate(()=>window.__ldwDenyReceived)).toBeGreaterThan(0);
+          await second.evaluate(()=>window.__ldwPendingIdle());
+        }
+        await settle(second,5000);
+        expect(JSON.parse(await stored(second))).toMatchObject({a:1,c:1}); // original shared grant remains
+        expect(await second.evaluate(()=>[typeof window.gtag,typeof window.clarity])).toEqual(['undefined','undefined']);
+        expect(await second.evaluate(k=>sessionStorage.getItem(k+'-denied'),STORE)).toBe('1');
+        await second.goto('/services/');
+        if(receiver==='idle') await second.evaluate(()=>window.__ldwPendingIdle?.());
+        await settle(second,5000);
+        expect(await second.evaluate(()=>[typeof window.gtag,typeof window.clarity])).toEqual(['undefined','undefined']);
+        expect(log.length).toBe(mark);
+        await second.getByRole('link',{name:'Privacy choices'}).click();
+        await second.getByRole('button',{name:'Accept all'}).click();
+        await expect.poll(()=>events(log,'page_view').length).toBe(receiver==='active'?3:2);
+        expect(await second.evaluate(k=>sessionStorage.getItem(k+'-denied'),STORE)).toBeNull();
+      } finally { await context.close(); }
+    });
+  }
+
   test('revocation in another tab unloads both SDKs and never grants automatically', async ({ browser }) => {
     const { context, page, log } = await setup(browser);
     await page.goto('/services/');
