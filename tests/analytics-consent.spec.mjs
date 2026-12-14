@@ -16,8 +16,8 @@ const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA
 const STORE = 'ldw-consent-v1';
 
 // Stub the published GTM v2 container: it owns the automatic initial view and reads live URL/referrer before config overrides. Parameters from set apply to every hit,
-// parameters from 'config' apply to later hits, and event parameters win. Config does not own the initial view in this stub;
-// GTM initialization sends it independently. Like the real library it also sends dl/dr/dt, falling back to the LIVE document URL, referrer and
+// parameters from 'config' apply to later hits, and event parameters win. A config command sends an initial view by default
+// unless explicitly suppressed with send_page_view:false. GTM initialization sends its own view independently. Like the real library it also sends dl/dr/dt, falling back to the LIVE document URL, referrer and
 // title when nothing set page_location/page_referrer/page_title, so a missing or raw override shows up as a leak in a later event too.
 // All stub traffic goes to the real vendor hostnames and is fulfilled locally.
 const GOOGLE_EVENT_STUB = `(function(){
@@ -29,7 +29,7 @@ const GOOGLE_EVENT_STUB = `(function(){
     new Image().src='https://www.google-analytics.com/g/collect?'+q.toString(); }
   function handle(e){var a=Array.prototype.slice.call(e);
     if(a[0]==='set'&&a[1]&&typeof a[1]==='object')Object.assign(globals,a[1]);
-    if(a[0]==='config'){cfg=Object.assign({},a[2]||{});}
+    if(a[0]==='config'){cfg=Object.assign({},a[2]||{});if(cfg.send_page_view!==false)send('page_view');}
     if(e&&e.event==='gtm.js')send('page_view',{page_location:location.href,page_referrer:document.referrer});
     if(a[0]==='event')send(a[1],a[2]);}
   var dl=window.dataLayer; dl.forEach(handle); var push=dl.push.bind(dl); dl.push=function(){Array.prototype.slice.call(arguments).forEach(handle); return push.apply(null,arguments);};
@@ -171,7 +171,7 @@ test.describe('accept', () => {
     expect(dl.join(' ')).not.toMatch(/"(?:ad_storage|ad_user_data|ad_personalization)":"granted"/);
     const config = dl.map((x) => JSON.parse(x)).find((x) => x[0] === 'config');
     expect(config[2]).toMatchObject({ allow_google_signals: false, allow_ad_personalization_signals: false });
-    expect(config[2]).not.toHaveProperty('send_page_view');
+    expect(config[2].send_page_view).toBe(false);
     expect(dl.map(x=>JSON.parse(x)).filter(x=>x[0]==='event' && x[1]==='page_view')).toEqual([]);
     expect(await page.evaluate(() => document.querySelectorAll('form[data-clarity-mask="True"]').length >= 0 && document.querySelectorAll('a[href^="tel:"]:not([data-clarity-mask="True"])').length)).toBe(0);
     expect(await cspViolations(page), 'every request the stubs make is inside the CSP allowlist').toEqual([]);

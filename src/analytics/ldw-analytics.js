@@ -131,6 +131,7 @@
     window.gtag('consent', 'update', { analytics_storage: 'granted' });
     window.gtag('js', new Date());
     window.gtag('config', GA4_ID, {
+      send_page_view: false, // Published GTM v2 owns the initial view.
       allow_google_signals: false,
       allow_ad_personalization_signals: false,
       cookie_flags: 'SameSite=Lax;Secure',
