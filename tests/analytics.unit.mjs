@@ -43,7 +43,7 @@ test('route allowlist (M1): built index pages only, canonical trailing slash, no
   assert.equal(OTHER_ROUTE, '/other/');
 });
 
-test('referrer meta (r3): only pages reported as /other/ get it (404.html, unlisted pages); allowlisted and private pages never; inserted once after charset', () => {
+test('referrer meta (r3): only unlisted public pages get it (404.html, unlisted pages); allowlisted and private pages never; inserted once after charset', () => {
   const files = ['index.html', '404.html', 'share/index.html', 'share/x.html', 'admin/x/index.html', 'connect/index.html', 'notes.html', 'draft/index.html'];
   const routes = ['/', '/connect/'];
   assert.deepEqual(otherRoutePages(files, routes), ['404.html', 'draft/index.html', 'notes.html']);
