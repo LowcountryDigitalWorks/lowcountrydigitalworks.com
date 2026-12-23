@@ -23,6 +23,7 @@ const evidenceCardCount = [sample.finding, sample.residual].filter(Boolean).leng
         <p class="audit-demo__notice">
           <strong>This page does not scan a website.</strong> It displays evidence from an already accepted LDW-owned cycle. No domain is requested, no provider is contacted, and no live check runs from this page.
         </p>
+        <a class="audit-demo__jump" href="#findings-title">See the saved results <span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
@@ -51,7 +52,7 @@ const evidenceCardCount = [sample.finding, sample.residual].filter(Boolean).leng
         <div class="audit-demo__section-heading audit-demo__findings-heading">
           <div>
             <p class="eyebrow">Accepted evidence</p>
-            <h2 id="findings-title">What changed, and what did not become our claim</h2>
+            <h2 id="findings-title" tabindex="-1">What changed, and what did not become our claim</h2>
           </div>
           <p class="audit-demo__coverage">Source: {sample.source}</p>
         </div>
@@ -153,6 +154,10 @@ const evidenceCardCount = [sample.finding, sample.residual].filter(Boolean).leng
   .audit-demo__lede { max-width: 62ch; margin: 1.2rem 0; font-size: clamp(1.1rem, 2.3vw, 1.35rem); }
   .audit-demo__intent { max-width: 72ch; margin: 0 0 1.4rem; font-size: 1rem; line-height: 1.6; }
   .audit-demo__notice { max-width: 70ch; margin: 1.5rem 0 0; padding: 1rem 1.15rem; border-left: 4px solid var(--interactive); background: var(--surface); }
+  .audit-demo__jump { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; margin: 1.25rem 0 0; padding: .6rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--interactive); font-weight: 750; text-decoration: underline; text-underline-offset: .18em; }
+  .audit-demo__jump:focus-visible { outline: 3px solid var(--focus, var(--interactive)); outline-offset: 3px; }
+  #findings-title { scroll-margin-top: clamp(5rem, 12vw, 7rem); }
+  #findings-title:focus { outline: 3px solid var(--focus, var(--interactive)); outline-offset: 4px; }
   .audit-demo__section { padding-block: clamp(2.5rem, 6vw, 4rem); }
   .audit-demo__section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; }
   .audit-demo__section-heading h2, .audit-demo__next h2 { margin: 0; font-size: clamp(1.55rem, 3vw, 2.2rem); line-height: 1.2; }
