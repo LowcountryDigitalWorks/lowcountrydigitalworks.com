@@ -12,6 +12,43 @@ Non-overlapping documentation snapshot captured via **ZeroRank AI MCP (read-only
 - **Decloak** monitoring scoped strictly to LDW-owned targets (`lowcountrydigitalworks.com`).
 - SEO/AEO changes remain **gated behind first-party Google Search Console evidence**.
 
+## Verified First-Party GSC Baseline (`2026-11-23` → `2026-12-20`, `dataState: final`)
+
+Source: `sc-domain:lowcountrydigitalworks.com` via ZeroRank AI `query_search_console` (`web`, `America/Los_Angeles`).
+
+### Top Queries (`11` returned rows)
+
+| Query | Clicks | Impressions | Avg Position |
+| --- | ---: | ---: | ---: |
+| `lowcountry managed it services` | 0 | 67 | 70.7 |
+| `lowcountrydigitalworks.com` | 0 | 21 | 4.6 |
+| `lowcountry digital works` | 0 | 9 | 11.9 |
+| `"digital ownership platform" -форум ...` | 0 | 9 | 15.9 |
+| `is lowcountry digital works a good fit for a local small-business website or automation project?` | 0 | 2 | 1.0 |
+| `what is lowcountry digital works?` | 0 | 2 | 1.0 |
+| `low country seamless inc` | 0 | 2 | 56.5 |
+| `which beaufort-area consultants help small businesses with websites, automation, and technology decisions?` | 0 | 1 | 1.0 |
+| `digital facilitator` | 0 | 1 | 5.0 |
+| `website maintenance beaufort sc` | 0 | 1 | 72.0 |
+| `controlled document governance consulting` | 0 | 1 | 94.0 |
+
+### Top Pages (`12` returned rows)
+
+| Page | Clicks | Impressions | Avg Position |
+| --- | ---: | ---: | ---: |
+| `/` | 1 | 46 | 7.1 |
+| `/services/` | 0 | 64 | 46.8 |
+| `/services/digital-ownership-platform-administration/` | 0 | 44 | 60.8 |
+| `/connect/` | 0 | 20 | 9.5 |
+| `/work/interview-facilitator/` | 0 | 14 | 13.8 |
+| `/work/gas-engine/` | 0 | 2 | 3.0 |
+| `/services/business-systems-automation/` | 0 | 2 | 1.0 |
+| `/contact/` | 0 | 2 | 18.5 |
+| `/guides/website-ownership-handoff/` | 0 | 1 | 1.0 |
+| `/services/website-care/` | 0 | 1 | 1.0 |
+| `/work/owner-console/` | 0 | 1 | 9.0 |
+| `/work/document-control/` | 0 | 1 | 94.0 |
+
 ## Verified ZeroRank AI Read-Only State (2026-12-23)
 
 - **Google Search Console link:** `connected: true` (`sc-domain:lowcountrydigitalworks.com`).
@@ -24,8 +61,12 @@ Non-overlapping documentation snapshot captured via **ZeroRank AI MCP (read-only
   - **Heuristic agentic readiness:** `2/5` (`0.4`) passed (`agent-accessibility` `100/100`, `layout-stability` `0.02`).
 - **Copilot opportunities backlog:** `371` open items (top score `369`: `HowToGuide` / AI optimization guide reference, Beaufort location category page reference, local IT/web design service framing, and YouTube discussion engagement `score: 368`).
 
-## Next Evidence-Gated Candidates (Not Implemented Here)
+## Observed Repo-Level CI Signal
 
-1. Confirm actual first-party GSC query/impression/click trends via linked property `sc-domain:lowcountrydigitalworks.com` before drafting any new content or schema.
-2. Evaluate whether adding a minimal static `public/llms.txt` and `Organization` / `BreadcrumbList` JSON-LD aligns with current content guidelines once PR `#187` clears owner visual review.
-3. Refresh cached technical readiness only when approved inside existing `$0`/included quotas without bypassing Bot Fight Mode.
+- `dependency-scan / dependency-scan` fails on both PR `#187` and this docs-only PR `#188` (`CodeQL`, `codeql`, `security-functional`, `secret-scan`, and Cloudflare Workers build all pass on both), indicating a pre-existing dependency-scan finding on `main` (review alongside open Dependabot PRs `#186`, `#185`, `#184`, `#183`, `#173`).
+
+## Evidence-Gated Candidates (Not Implemented Here)
+
+1. **Brand entity clarity:** `lowcountry digital works` averages position `11.9` (page 2) while conversational brand questions already hit `1.0`. Once PR `#187` clears owner review, evaluate minimal `Organization` + `BreadcrumbList` JSON-LD and a static `public/llms.txt` to strengthen entity attribution without changing visual surfaces.
+2. **Local service alignment:** `/services/` (`64` imp, pos `46.8`) and `/services/digital-ownership-platform-administration/` (`44` imp, pos `60.8`) receive impressions for `lowcountry managed it services` (`67` imp, pos `70.7`) without clicks; validate whether clearer positioning (rather than chasing managed-IT keywords LDW doesn't sell) improves qualified Beaufort/Lowcountry matching.
+3. **Refresh stale technical readiness** only inside existing `$0`/included quotas without bypassing Bot Fight Mode.
