@@ -214,7 +214,7 @@ test.describe(`Website Care plans (build flag CARE_OPTIONS_PREVIEW ${ON ? 'ON' :
     for (const gone of ['uptime-style', 'review-request', 'new-review', 'LDW completes']) expect(text).not.toContain(gone);
     expect(text).toContain('visibility monitoring');
     expect(text).toContain('review management');
-    await expect(page.locator('script:not([src])')).toHaveCount(0);
+    await expect(page.locator('script:not([src]):not([type="application/ld+json"])')).toHaveCount(0);
     await expect(page.locator('script[src="/r5/care-carousel.js"]')).toHaveCount(1);
   });
 
