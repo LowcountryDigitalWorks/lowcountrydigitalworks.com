@@ -163,7 +163,7 @@ test('ON build: loader emitted with only the production hosts, CSP extended exac
     const html = fs.readFileSync(file, 'utf8');
     const route = '/' + path.relative('dist', file).replace(/\\/g, '/').replace(/(?:^|\/)index\.html$/, '').replace(/\.html$/, '');
     assert.equal((html.match(/<script\b[^>]*\bsrc="\/ldw-analytics\.js"[^>]*>/g) ?? []).length, analyticsRouteAllowed(route === '/' ? '/' : route + '/') ? 1 : 0, file);
-    assert.equal((html.match(/<script\b(?![^>]*\bsrc=)[^>]*>/g) ?? []).length, 0, 'no inline scripts: ' + file);
+    assert.equal((html.match(/<script\b(?![^>]*\bsrc=)[^>]*>/g) ?? []).filter((tag) => !/\btype="application\/ld\+json"/.test(tag)).length, 0, 'no inline scripts: ' + file);
     assert.doesNotMatch(html, /<iframe|<noscript|googletagmanager\.com\/ns\.html/i, file);
   }
 });

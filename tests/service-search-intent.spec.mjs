@@ -25,8 +25,8 @@ const cases = [
   {
     slug: 'digital-ownership-platform-administration',
     heading: 'Digital Ownership & Platform Administration',
-    title: 'Domain & Platform Administration in Beaufort, SC | Lowcountry Digital Works',
-    description: 'Clarify domain and website ownership, provider access, recovery, vendor handoff, and platform administration without unnecessary vendor dependence.',
+    title: 'Managed IT, Domain & Website Care Administration in Beaufort, SC | Lowcountry Digital Works',
+    description: 'Managed IT ownership, domain and DNS administration, website care access, vendor handoffs, and recovery planning for Beaufort and Lowcountry, SC businesses.',
   },
   {
     slug: 'technology-consulting',
@@ -66,7 +66,7 @@ for (const service of cases) {
 
 test('the existing Services hub still links to every distinct service and retains its approved title', async ({ page }) => {
   await page.goto('/services/');
-  await expect(page).toHaveTitle('Website & Automation Services in Beaufort, SC | Lowcountry Digital Works');
+  await expect(page).toHaveTitle('Managed IT, Websites & Website Care in Beaufort, SC | Lowcountry Digital Works');
   for (const service of cases) {
     await expect(page.locator(`a[href="/services/${service.slug}/"]:visible`).first()).toBeVisible();
   }

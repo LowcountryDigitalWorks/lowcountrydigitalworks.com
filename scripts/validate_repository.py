@@ -255,7 +255,7 @@ class P(HTMLParser):
    if u:self.links.append(u)
   if tag=='a' and a.get('href'): self.anchors.append(a['href'])
 
-services_description='Website projects and care, business systems and automation, digital ownership and platform administration, and technology consulting from Lowcountry Digital Works.'
+services_description='Managed IT support, domain and platform administration, website design, ongoing website care, and automation for Beaufort and Lowcountry, SC businesses.'
 if not DIST.exists(): error('dist/ missing; run npm run build before validator')
 else:
  built_headers=DIST/'_headers'

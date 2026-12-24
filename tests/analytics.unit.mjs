@@ -142,7 +142,7 @@ function assertOn(dir, expectedHosts) {
     const excluded = !analyticsRouteAllowed('/' + path.relative(dir, path.dirname(f)).replaceAll(path.sep, '/') + '/');
     assert.equal((html.match(/<script\b[^>]*\bsrc="\/ldw-analytics\.js"[^>]*>/g) ?? []).length, excluded ? 0 : 1, f);
     assert.equal((html.match(/href="\/ldw-consent\.css"/g) ?? []).length, excluded ? 0 : 1, f);
-    assert.equal((html.match(/<script\b(?![^>]*\bsrc=)[^>]*>/g) ?? []).length, 0, 'no inline script ' + f);
+    assert.equal((html.match(/<script\b(?![^>]*\bsrc=)[^>]*>/g) ?? []).filter((tag) => !/\btype="application\/ld\+json"/.test(tag)).length, 0, 'no inline script ' + f);
     const rel = path.relative(dir, f).replaceAll(path.sep, '/');
     assert.equal((html.match(/<meta name="referrer"[^>]*>/g) ?? []).length, otherRoutePages([rel], routes).length, 'referrer meta only on /other/ pages (r3) ' + f);
   }

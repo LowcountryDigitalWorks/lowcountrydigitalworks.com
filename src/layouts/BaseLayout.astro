@@ -44,6 +44,68 @@ const isServiceDetail = /^\/services\/[^/]+\/$/.test(path);
 const isWorkDetail = /^\/work\/[^/]+\/$/.test(path);
 const isR5 = r5Paths.has(path) || isServiceDetail || isWorkDetail;
 const showMobileContactBar = !['/discovery/', '/connect/'].includes(path);
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': 'https://lowcountrydigitalworks.com/#organization',
+      name: 'Lowcountry Digital Works',
+      legalName: 'Lowcountry Digital Works LLC',
+      url: 'https://lowcountrydigitalworks.com/',
+      logo: 'https://lowcountrydigitalworks.com/brand/logo/lowcountry-digital-works-logo-horizontal.svg',
+      email: 'eddie@lowcountrydigitalworks.com',
+      telephone: '+18436333123',
+      founder: {
+        '@type': 'Person',
+        name: 'Eddie Gugino',
+      },
+      sameAs: [
+        'https://www.facebook.com/LowcountryDigitalWorks/',
+        'https://x.com/LocoDW',
+        'https://www.linkedin.com/in/edwin-gugino-3003885a',
+      ],
+    },
+    {
+      '@type': ['LocalBusiness', 'ProfessionalService'],
+      '@id': 'https://lowcountrydigitalworks.com/#localbusiness',
+      name: 'Lowcountry Digital Works',
+      legalName: 'Lowcountry Digital Works LLC',
+      url: 'https://lowcountrydigitalworks.com/',
+      image: 'https://lowcountrydigitalworks.com/brand/social/social-card-1200x630.png',
+      description: 'Managed IT support, domain and platform administration, website design, ongoing website care, business systems, and automation for Beaufort and Lowcountry, SC businesses.',
+      telephone: '+18436333123',
+      email: 'eddie@lowcountrydigitalworks.com',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Beaufort',
+        addressRegion: 'SC',
+        addressCountry: 'US',
+      },
+      areaServed: [
+        'Beaufort, SC',
+        'Port Royal, SC',
+        'Bluffton, SC',
+        'Okatie, SC',
+        'Ridgeland, SC',
+        'Hilton Head Island, SC',
+        'Burton, SC',
+        'Hardeeville, SC',
+        'Jasper County, SC',
+        "Lady's Island, SC",
+        'St. Helena Island, SC',
+      ],
+      parentOrganization: {
+        '@id': 'https://lowcountrydigitalworks.com/#organization',
+      },
+      sameAs: [
+        'https://www.facebook.com/LowcountryDigitalWorks/',
+        'https://x.com/LocoDW',
+        'https://www.linkedin.com/in/edwin-gugino-3003885a',
+      ],
+    },
+  ],
+};
 ---
 <!doctype html>
 <html lang="en" data-dir={isR5 ? "l" : undefined} data-theme={isR5 ? "d2" : undefined}>
@@ -70,6 +132,7 @@ const showMobileContactBar = !['/discovery/', '/connect/'].includes(path);
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={socialImage} />
   <title>{fullTitle}</title>
+  <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   {showAnalytics && <link rel="stylesheet" href="/ldw-consent.css" />}
   {showAnalytics && <script is:inline src="/ldw-analytics.js" defer></script>}
 </head>

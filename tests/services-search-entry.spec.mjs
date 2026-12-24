@@ -4,10 +4,10 @@ import { test, expect } from '@playwright/test';
 test('Services hub presents factual local service metadata without changing canonical or existing offerings', async ({ page }) => {
   const response = await page.goto('/services/');
   expect(response?.ok()).toBeTruthy();
-  await expect(page).toHaveTitle('Website & Automation Services in Beaufort, SC | Lowcountry Digital Works');
+  await expect(page).toHaveTitle('Managed IT, Websites & Website Care in Beaufort, SC | Lowcountry Digital Works');
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     'content',
-    'Website projects and care, business systems and automation, digital ownership and platform administration, and technology consulting from Lowcountry Digital Works.',
+    'Managed IT support, domain and platform administration, website design, ongoing website care, and automation for Beaufort and Lowcountry, SC businesses.',
   );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://lowcountrydigitalworks.com/services/');
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);

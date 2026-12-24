@@ -1,0 +1,43 @@
+# Lowcountry Digital Works
+
+> Practical websites, ongoing website care, business systems, automation, digital ownership, managed IT, and technology consulting for businesses in Beaufort and the South Carolina Lowcountry.
+
+Lowcountry Digital Works LLC is based in Beaufort, SC and serves Beaufort, Port Royal, Bluffton, Okatie, Ridgeland, Hilton Head Island, Burton, Hardeeville, Jasper County, Lady's Island, and St. Helena Island.
+
+## Core Pages
+
+- [Home](https://lowcountrydigitalworks.com/): Overview of Lowcountry Digital Works services, approach, and contact paths.
+- [Services](https://lowcountrydigitalworks.com/services/): Managed IT, websites, website care, business systems, automation, digital ownership, and consulting.
+- [Approach](https://lowcountrydigitalworks.com/approach/): How LDW scopes, builds, documents, and hands off maintainable systems.
+- [About](https://lowcountrydigitalworks.com/about/): About founder Eddie Gugino and Lowcountry Digital Works LLC.
+- [Connect](https://lowcountrydigitalworks.com/connect/): Email, text/phone, and discovery entry points.
+- [Discovery](https://lowcountrydigitalworks.com/discovery/): Guided project intake request.
+
+## Services
+
+- [Websites](https://lowcountrydigitalworks.com/services/websites/): Accessible, maintainable business websites built around customer ownership.
+- [Website Care](https://lowcountrydigitalworks.com/services/website-care/): Bounded ongoing maintenance, accessibility/performance checks, and security upkeep.
+- [Business Systems & Automation](https://lowcountrydigitalworks.com/services/business-systems-automation/): Workflow integration, APIs, webhooks, and focused automation.
+- [Digital Ownership & Platform Administration](https://lowcountrydigitalworks.com/services/digital-ownership-platform-administration/): Managed IT ownership, domain and DNS administration, website care access, vendor handoffs, and recovery planning.
+- [Technology Consulting](https://lowcountrydigitalworks.com/services/technology-consulting/): Practical IT consulting, troubleshooting, architecture, and platform selection.
+
+## Guides
+
+- [Guides Index](https://lowcountrydigitalworks.com/guides/): Practical field notes on website ownership and maintenance.
+- [Website Ownership & Handoff](https://lowcountrydigitalworks.com/guides/website-ownership-handoff/): What a business should control across domain, DNS, hosting, source, recovery, and provider access.
+- [Website Maintenance After Launch](https://lowcountrydigitalworks.com/guides/website-maintenance-after-launch/): What ongoing website maintenance should actually check.
+
+## Selected Work
+
+- [Work Index](https://lowcountrydigitalworks.com/work/): Overview of internal tools, architecture proofs, and selected client work.
+- [G.A.S. Engine](https://lowcountrydigitalworks.com/work/gas-engine/): Deterministic website quality and governance workflow tooling.
+- [Document Control](https://lowcountrydigitalworks.com/work/document-control/): Structured document-control workflow prototype.
+- [Secure Exchange](https://lowcountrydigitalworks.com/work/secure-exchange/): Bounded secure-exchange workflow prototype.
+- [Owner Console](https://lowcountrydigitalworks.com/work/owner-console/): Internal owner-operations visibility console prototype.
+- [Interview Facilitator](https://lowcountrydigitalworks.com/work/interview-facilitator/): Structured discovery and interview workflow tool.
+
+## Contact
+
+- Email: eddie@lowcountrydigitalworks.com
+- Phone / Text: +1-843-633-3123
+- Location: Beaufort, SC, USA
