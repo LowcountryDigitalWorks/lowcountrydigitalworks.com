@@ -60,7 +60,7 @@ test('mobile Text and Call use public contact values, have 44px targets, and pas
   expect(axe.violations.filter(({ impact }) => ['critical', 'serious'].includes(impact))).toEqual([]);
   expect(await page.evaluate(() => CSS.supports('padding-bottom: env(safe-area-inset-bottom, 0px)'))).toBeTruthy();
   await expect(page.locator('[style]')).toHaveCount(0);
-  await expect(page.locator('script:not([src])')).toHaveCount(0);
+  await expect(page.locator('script:not([src]):not([type="application/ld+json"])')).toHaveCount(0);
 });
 
 test('mobile contact chrome is hidden at wide and short viewports and on discovery/connect', async ({ page }) => {

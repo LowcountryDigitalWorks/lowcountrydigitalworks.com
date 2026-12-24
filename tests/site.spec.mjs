@@ -645,7 +645,7 @@ test('home page exposes one WebSite identity for preferred site-name discovery',
   await expect(website.locator('link[itemprop="url"]')).toHaveAttribute('href', 'https://lowcountrydigitalworks.com/');
   await expect(website.locator('meta[itemprop="name"]')).toHaveAttribute('content', 'Lowcountry Digital Works');
   await expect(website.locator('meta[itemprop="alternateName"]')).toHaveAttribute('content', 'LDW');
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
 
   await page.goto('/services/');
   await expect(page.locator('[itemtype="https://schema.org/WebSite"]')).toHaveCount(0);

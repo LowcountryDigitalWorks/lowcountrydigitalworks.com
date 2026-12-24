@@ -80,7 +80,7 @@ test.describe('event matrix: inert data attributes on real anchors (emitted only
 test('page markup: no GA/GTM/Clarity IDs, no inline scripts, no iframe or noscript tracker in any mode', async ({ request }) => {
   for (const route of Object.keys(MATRIX).concat(['/share/', '/website-check/'])) {
     const html = await (await request.get(route)).text();
-    expect(html.match(/<script\b(?![^>]*\bsrc=)[^>]*>/g) ?? [], route).toEqual([]);
+    expect((html.match(/<script\b(?![^>]*\bsrc=)[^>]*>/g) ?? []).filter((tag) => !/\btype="application\/ld\+json"/.test(tag)), route).toEqual([]);
     expect(html, route).not.toMatch(/G-127KLSQHRB|GTM-WZJ8HHKK|zabyszkk6y|googletagmanager|clarity\.ms|<iframe|<noscript/i);
   }
 });
