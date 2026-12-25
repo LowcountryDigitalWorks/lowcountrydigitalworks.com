@@ -33,9 +33,13 @@ test('start page presents quote-only packages, the founding rate, and the three-
   await expect(page.locator('img[src="/founder/eddie-gugino-founder.webp"]')).toBeVisible();
 
   await expect(page.locator('iframe, main form')).toHaveCount(0);
-  await expect(page.locator('a[href*="formaloo."]')).toHaveCount(0);
-  await expect(page.locator('#intake a.button')).toHaveAttribute('href', '/connect/');
+  const intakeButton = page.locator('#intake a.button');
+  await expect(intakeButton).toHaveAttribute('href', 'https://eddie-lowcountry.formaloo.me/o1whk7');
+  await expect(intakeButton).toHaveAttribute('target', '_blank');
+  await expect(intakeButton).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(intakeButton).toHaveAttribute('referrerpolicy', 'no-referrer');
   await expect(page.getByRole('link', { name: 'Open the existing guided request' })).toHaveAttribute('href', '/discovery/');
+  await expect(page.locator('#intake a[href="/connect/"]')).toHaveCount(0);
 
   const html = await page.content();
   expect(html).not.toMatch(/\$35|\$59|\$99|\$229|\$499/);
