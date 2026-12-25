@@ -679,3 +679,48 @@ html[data-dir="l"] .biz-card--tidal .biz-card__qr-narrow { display: none; }
   html[data-dir="l"] .biz-card--tidal .biz-card__qr-narrow > summary:focus-visible { outline: 3px solid var(--card-save); outline-offset: 2px; }
   html[data-dir="l"] .biz-card--tidal .biz-card__qr-narrow .biz-card__qr { justify-content: center; }
 }
+
+/* =====================  Services #plans: static side-by-side comparison table & scope terms (#163)  ===================== */
+html[data-dir="l"] .plan-table-block,
+html[data-dir="l"] .plan-terms { margin-top: 2.25rem; }
+html[data-dir="l"] .plan-subhead { margin: 0 0 0.4rem; font-size: 1.3125rem; line-height: 1.25; color: #15241f; color: light-dark(#15241f, #E6EEF0); }
+html[data-dir="l"] .plan-subnote { margin: 0 0 1rem; font-size: 0.9375rem; line-height: 1.5; color: #3a4a44; color: light-dark(#3a4a44, #B4C3C8); }
+html[data-dir="l"] .plan-table-wrap {
+  max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  border: 1px solid #c9c2b2; border: 1px solid light-dark(#c9c2b2, #3B5664); border-radius: var(--radius-xl);
+  background: #ffffff; background: light-dark(#ffffff, #152A36);
+}
+html[data-dir="l"] .plan-table-wrap:focus-visible { outline: 3px solid #1e6b66; outline-offset: 2px; }
+html[data-dir="l"] .plan-compare-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.45; }
+html[data-dir="l"] .plan-compare-table th,
+html[data-dir="l"] .plan-compare-table td {
+  padding: 0.85rem 1rem; text-align: left; vertical-align: top;
+  border-bottom: 1px solid #d5dcda; border-bottom: 1px solid light-dark(#d5dcda, #2B4552);
+  color: #15241f; color: light-dark(#15241f, #E6EEF0);
+}
+html[data-dir="l"] .plan-compare-table thead th {
+  font-weight: 800; background: #efe9dd; background: light-dark(#efe9dd, #13242F);
+  border-bottom: 2px solid #c9c2b2; border-bottom: 2px solid light-dark(#c9c2b2, #3B5664);
+}
+html[data-dir="l"] .plan-compare-table tbody th { font-weight: 700; width: 18%; background: #faf8f3; background: light-dark(#faf8f3, #13242F); }
+html[data-dir="l"] .plan-compare-table tbody tr:last-child th,
+html[data-dir="l"] .plan-compare-table tbody tr:last-child td { border-bottom: 0; }
+html[data-dir="l"] .plan-terms__grid {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin: 1rem 0 0; padding: 0;
+}
+@media (min-width: 760px) {
+  html[data-dir="l"] .plan-terms__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+html[data-dir="l"] .plan-terms__item {
+  padding: 1rem 1.15rem; border-radius: var(--radius-xl);
+  background: #ffffff; background: light-dark(#ffffff, #152A36);
+  border: 1px solid #c9c2b2; border: 1px solid light-dark(#c9c2b2, #3B5664);
+}
+html[data-dir="l"] .plan-terms__item dt {
+  margin: 0 0 0.35rem; font-size: 1rem; font-weight: 800; line-height: 1.3;
+  color: #15241f; color: light-dark(#15241f, #E6EEF0);
+}
+html[data-dir="l"] .plan-terms__item dd {
+  margin: 0; font-size: 0.9375rem; line-height: 1.5;
+  color: #3a4a44; color: light-dark(#3a4a44, #B4C3C8);
+}
