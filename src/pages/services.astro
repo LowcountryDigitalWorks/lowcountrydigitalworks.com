@@ -192,6 +192,42 @@ const showPreviewCareOptions = careOptionsPreviewEnabled();
         </div>
       </div>
 
+      <div class="plan-table-block">
+        <h3 id="plan-compare-heading" class="plan-subhead">Compare website scopes side by side</h3>
+        <p class="plan-subnote">The same four project shapes in one static table—readable without swiping or JavaScript.</p>
+        <div class="plan-table-wrap" role="region" aria-labelledby="plan-compare-heading" tabindex="0">
+          <table class="plan-compare-table">
+            <caption class="sr-only">Side-by-side comparison of Launch, Business, Growth, and Custom website scopes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Scope dimension</th>
+                {planSet.plans.map((plan) => <th scope="col">{plan.name}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {planSet.comparisonRows.map((row) => (
+                <tr>
+                  <th scope="row">{row.label}</th>
+                  {planSet.plans.map((plan) => <td>{row.values[plan.id]}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="plan-terms" aria-labelledby="plan-terms-heading">
+        <h3 id="plan-terms-heading" class="plan-subhead">What is included, what costs extra, and how engagements work</h3>
+        <dl class="plan-terms__grid">
+          {planSet.scopeTerms.map((item) => (
+            <div class="plan-terms__item">
+              <dt>{item.term}</dt>
+              <dd>{item.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
       <div class="plan-compare-cta actions">
         <a class="button" href="/discovery/" {...ldwNav('primary_cta', Astro.url.pathname)}>Describe your project</a>
       </div>

@@ -141,6 +141,79 @@
           "Care or marketing programs unless scoped separately"
         ]
       }
+    ],
+    "comparisonRows": [
+      {
+        "label": "Starting point",
+        "values": {
+          "launch": "New or small site with customer-supplied content",
+          "business": "Established business site needing clearer structure",
+          "growth": "Larger site with multiple templates or content areas",
+          "custom": "Mixed website, systems, ownership, or integration scope"
+        }
+      },
+      {
+        "label": "Existing site migration",
+        "values": {
+          "launch": "Not included (fresh build)",
+          "business": "Bounded migration from an existing public site",
+          "growth": "Scoped migration and structured content organization",
+          "custom": "Defined in writing after discovery"
+        }
+      },
+      {
+        "label": "Review cycles",
+        "values": {
+          "launch": "One structured review cycle before launch",
+          "business": "Two structured review cycles before launch",
+          "growth": "Review cycles matched to written scope",
+          "custom": "Milestones set per written agreement"
+        }
+      },
+      {
+        "label": "Templates & integrations",
+        "values": {
+          "launch": "Focused set of core pages",
+          "business": "Broader journeys across services, locations, or proof",
+          "growth": "Multi-template sections and optional scoped integration",
+          "custom": "Individually architected deliverables"
+        }
+      },
+      {
+        "label": "Ownership & Website Care",
+        "values": {
+          "launch": "Customer-owned assets; Website Care optional and separate",
+          "business": "Customer-owned assets; Website Care optional and separate",
+          "growth": "Customer-owned assets; Website Care optional and separate",
+          "custom": "Written ownership and handoff plan; Care scoped separately"
+        }
+      }
+    ],
+    "scopeTerms": [
+      {
+        "term": "How quotes work",
+        "detail": "Every website project is quoted in writing after a short discovery conversation. We do not publish generic list prices before confirming scope, migration work, and content readiness."
+      },
+      {
+        "term": "Who supplies content",
+        "detail": "You supply core business facts, photos, approvals, and domain or hosting access. LDW helps structure and edit copy for clarity within the agreed written scope."
+      },
+      {
+        "term": "Third-party costs",
+        "detail": "Domains, hosting, email, forms, and third-party subscriptions are billed directly to your own accounts so you retain control—never marked up or locked behind an agency account."
+      },
+      {
+        "term": "Revisions & change orders",
+        "detail": "Included review cycles are named in writing before work starts. Additions outside signed scope are quoted as a separate written change order before any extra work begins."
+      },
+      {
+        "term": "What happens after launch",
+        "detail": "You receive documented ownership and access handoff at launch. Ongoing Website Care is optional and separate—never required to keep your site online."
+      },
+      {
+        "term": "Timelines & honest limits",
+        "detail": "Target milestones are written into the proposal based on scope and content readiness. No plan includes guaranteed search rankings, ad performance, or 24/7 response SLAs."
+      }
     ]
   }
 }
