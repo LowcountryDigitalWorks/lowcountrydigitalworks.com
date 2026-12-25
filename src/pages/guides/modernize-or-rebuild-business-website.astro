@@ -1,0 +1,225 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="Modernize or Rebuild Your Business Website"
+  description="A practical small-business field note on deciding whether to modernize an existing website, replatform, or rebuild—what to inventory, what to preserve, and how to handle migrations safely."
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb" itemscope itemtype="https://schema.org/BreadcrumbList">
+    <div class="container">
+      <ol>
+        <li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <a itemprop="item" href="/guides/"><span itemprop="name">Guides</span></a>
+          <meta itemprop="position" content="1" />
+        </li>
+        <li aria-current="page" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <span itemprop="name">Modernize or Rebuild Your Business Website</span>
+          <meta itemprop="position" content="2" />
+        </li>
+      </ol>
+    </div>
+  </nav>
+
+  <article class="guide-article" itemscope itemtype="https://schema.org/Article">
+    <section class="page-hero page-hero--fit guide-hero" aria-labelledby="guide-heading">
+      <div class="container">
+        <div class="page-hero-plate readable">
+          <p class="eyebrow">Guide · Websites</p>
+          <h1 id="guide-heading" itemprop="headline">Modernize or rebuild? How to decide what your business website actually needs.</h1>
+          <p class="lede" itemprop="description">A dated website does not automatically require starting from zero. The useful decision starts with what still works, who controls the platform, where routine changes break down, and how to protect existing URLs and customer journeys if anything moves.</p>
+          <div class="guide-meta">
+            <span itemprop="author" itemscope itemtype="https://schema.org/Person">
+              <span itemprop="name">Eddie Gugino</span> · Founder, Lowcountry Digital Works
+            </span>
+            <span>Reviewed <time itemprop="dateModified" datetime="2026-12-25">December 25, 2026</time></span>
+            <meta itemprop="datePublished" content="2026-12-25" />
+            <span itemprop="publisher" itemscope itemtype="https://schema.org/Organization" itemid="https://lowcountrydigitalworks.com/#organization">
+              <meta itemprop="name" content="Lowcountry Digital Works" />
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container guide-layout">
+        <aside class="guide-toc" aria-label="On this page">
+          <p class="eyebrow">On this page</p>
+          <nav>
+            <a href="#short-version">The short version</a>
+            <a href="#inventory">Inventory before choosing</a>
+            <a href="#modernize">When to modernize</a>
+            <a href="#rebuild">When to rebuild</a>
+            <a href="#preserve">Preserve what has value</a>
+            <a href="#migration">Controlled migration</a>
+            <a href="#decision">Decision comparison</a>
+            <a href="#sources">Source notes</a>
+          </nav>
+        </aside>
+
+        <div class="guide-body">
+          <section class="guide-section" id="short-version">
+            <p class="eyebrow">The short version</p>
+            <h2>Do not rebuild a business website because of age alone.</h2>
+            <p>Small-business owners often know an existing site needs improvement, but “it looks old” is not a technical diagnosis. Before choosing between targeted modernization, a controlled replatform, or a clean rebuild, look at the actual customer journeys, current content and search evidence, account ownership, maintainability, integrations, and platform constraints.</p>
+            <div class="guide-callout">
+              <strong>A practical starting question:</strong>
+              <p>Are the problems on top of a serviceable foundation, or is the foundation itself making ordinary updates fragile, slow, inaccessible, or impossible to own safely?</p>
+            </div>
+            <p>Modernizing what already works often avoids unnecessary migration risk. Rebuilding is justified when the underlying platform, ownership model, or accumulated technical debt is the real constraint.</p>
+          </section>
+
+          <section class="guide-section" id="inventory">
+            <p class="eyebrow">1 · Inventory first</p>
+            <h2>Understand what the current site does before proposing a replacement.</h2>
+            <p>An honest recommendation requires a short inventory of what exists today so useful assets are not accidentally discarded.</p>
+            <ul class="check-list guide-check-list">
+              <li><strong>Important visitor journeys:</strong> how people actually find services, call, text, email, book, request a quote, or locate directions.</li>
+              <li><strong>Pages, URLs, and content that still work:</strong> existing service pages, guides, or links that earn search impressions, carry inbound references, or answer real customer questions.</li>
+              <li><strong>Forms, booking, and integrations:</strong> contact routing, calendars, intake forms, CRM connections, or embedded tools the business relies on.</li>
+              <li><strong>Ownership and recovery:</strong> who controls the domain registrar, DNS, hosting, source repository, email routing, and Search Console or business-profile verification.</li>
+              <li><strong>Editing and support burden:</strong> how hard it is to make routine text, photo, or service updates without breaking layout or plugins.</li>
+              <li><strong>Observed defects:</strong> mobile layout issues, accessibility barriers, slow loading, stale business facts, broken links, or security and dependency risk.</li>
+            </ul>
+          </section>
+
+          <section class="guide-section" id="modernize">
+            <p class="eyebrow">2 · Modernize</p>
+            <h2>Modernize when the foundation is still serviceable.</h2>
+            <p>Targeted modernization is usually the safer, lower-risk path when the platform itself is not fighting the business.</p>
+            <ul class="check-list guide-check-list">
+              <li>The platform, framework, or hosting environment is still supported and maintainable.</li>
+              <li>The business controls—or can cleanly recover—domain, DNS, hosting, and administrative access.</li>
+              <li>Important URLs, copy, and information architecture remain useful and worth keeping.</li>
+              <li>The main issues are clarity, structure, outdated content, responsive behavior, accessibility, performance, visual consistency, or bounded technical debt.</li>
+              <li>Ordinary updates do not require fragile workarounds or risky plugin chains.</li>
+            </ul>
+            <p>In these cases, keeping stable URLs and improving the site in controlled slices avoids avoidable disruption to visitors, bookmarks, and search engines.</p>
+          </section>
+
+          <section class="guide-section" id="rebuild">
+            <p class="eyebrow">3 · Rebuild or replatform</p>
+            <h2>Rebuild when the existing foundation is the constraint.</h2>
+            <p>Starting fresh or moving to a simpler supported stack makes sense when patching the current site only compounds maintenance risk.</p>
+            <ul class="check-list guide-check-list">
+              <li>The site runs on obsolete, abandoned, or unsupported themes, builders, or runtime versions.</li>
+              <li>Routine edits cannot be made safely or economically without breaking unrelated pages.</li>
+              <li>Ownership, export, backup, or account recovery is materially broken or trapped inside a closed vendor setup.</li>
+              <li>The current architecture cannot support required business journeys, forms, or integrations cleanly.</li>
+              <li>Accumulated template, plugin, or custom-code debt makes security, accessibility, or performance problems structural rather than local.</li>
+              <li>Moving to a smaller, well-supported operating model will materially reduce long-term fragility and upkeep.</li>
+            </ul>
+          </section>
+
+          <section class="guide-section" id="preserve">
+            <p class="eyebrow">4 · Preserve value</p>
+            <h2>Even a clean rebuild should carry forward what still serves the business.</h2>
+            <p>A rebuild is not a license to erase working business context. Before launching a replacement, identify what must stay intact:</p>
+            <ul class="check-list guide-check-list">
+              <li>Useful page copy, clear service explanations, and information architecture that visitors already understand.</li>
+              <li>Important URLs wherever there is no concrete reason to rename them.</li>
+              <li>Existing inbound links and search equity through deliberate URL mapping and server-side permanent redirects when paths must change.</li>
+              <li>Accurate business identity, service areas, phone numbers, email addresses, and legal or privacy notices.</li>
+              <li>Working forms, booking links, and operational integrations verified end to end.</li>
+              <li>Search Console and business-profile verification records so visibility into crawl and indexing is not lost at launch.</li>
+              <li>Customer-owned production accounts, source repositories, and documented recovery paths.</li>
+            </ul>
+          </section>
+
+          <section class="guide-section" id="migration">
+            <p class="eyebrow">5 · Controlled migration</p>
+            <h2>If URLs, hosting, or the platform change, treat launch as a controlled migration.</h2>
+            <p>Google Search Central's site-move guidance favors conservative, verifiable transitions rather than bundling unnecessary changes into a single unmonitored cutover.</p>
+            <ul class="check-list guide-check-list">
+              <li><strong>Change one major thing at a time where practical:</strong> separate hosting or domain moves from major URL and content restructures when possible so issues are easier to isolate.</li>
+              <li><strong>Build a complete URL inventory and mapping:</strong> match each retiring URL to its closest corresponding replacement page rather than using blanket redirects to the homepage.</li>
+              <li><strong>Use server-side permanent redirects:</strong> configure HTTP 301/308 redirects where supported and keep them in place for as long as practical—generally at least one year.</li>
+              <li><strong>Update canonicals, internal links, and sitemaps together:</strong> internal navigation, canonical tags, and the XML sitemap should all point directly to the new preferred HTTPS URLs.</li>
+              <li><strong>Remove temporary crawl or noindex blocks before launch:</strong> confirm staging protections do not ship to production.</li>
+              <li><strong>Preserve verification and rollback readiness:</strong> keep DNS TTL, hosting cutover, and a known-good rollback plan documented before flipping traffic.</li>
+              <li><strong>Verify after launch:</strong> test real customer journeys on mobile and desktop, then monitor Search Console crawl, redirect, and indexing signals over the weeks that follow.</li>
+            </ul>
+            <div class="card card--accent">
+              <p class="card__kicker">LDW operating boundary</p>
+              <p>A careful migration reduces avoidable technical loss, but no redesign or migration guarantees immediate search rankings, traffic growth, or lead volume. Separate technical verification from business-outcome measurement.</p>
+            </div>
+          </section>
+
+          <section class="guide-section" id="decision">
+            <p class="eyebrow">6 · Decision comparison</p>
+            <h2>Eight owner questions that usually settle modernize vs. rebuild.</h2>
+            <div class="guide-control-list">
+              <article class="guide-control-item">
+                <div><h3>Maintainability</h3><p>Can routine text, service, and layout updates be made cleanly without breaking unrelated pages?</p></div>
+                <p><strong>Lean modernize</strong> when edits are predictable; <strong>lean rebuild</strong> when ordinary changes require fragile workarounds.</p>
+              </article>
+              <article class="guide-control-item">
+                <div><h3>Ownership &amp; recovery</h3><p>Does the business control the domain, DNS, hosting, source, and recovery paths?</p></div>
+                <p><strong>Lean modernize</strong> when accounts are owned or cleanly transferable; <strong>lean rebuild</strong> when export or control is structurally locked.</p>
+              </article>
+              <article class="guide-control-item">
+                <div><h3>Content &amp; URL value</h3><p>Do existing pages still earn search visibility, inbound links, or customer trust?</p></div>
+                <p><strong>Preserve URLs and useful copy</strong> either way; do not rename working paths without a concrete reason and redirect map.</p>
+              </article>
+              <article class="guide-control-item">
+                <div><h3>Platform support</h3><p>Is the current CMS, theme, builder, or framework still actively supported?</p></div>
+                <p><strong>Lean modernize</strong> on a supported stack; <strong>lean rebuild</strong> when core tooling is obsolete or end-of-life.</p>
+              </article>
+              <article class="guide-control-item">
+                <div><h3>Integrations &amp; journeys</h3><p>Can forms, booking, scheduling, or CRM handoffs work reliably on the current setup?</p></div>
+                <p><strong>Lean modernize</strong> if integrations are sound; <strong>lean rebuild</strong> if the platform blocks required customer workflows.</p>
+              </article>
+              <article class="guide-control-item">
+                <div><h3>Accessibility &amp; performance debt</h3><p>Are mobile, contrast, semantic, or speed problems isolated to a few templates or baked into the whole theme?</p></div>
+                <p><strong>Lean modernize</strong> for localized fixes; <strong>lean rebuild</strong> when structural template or plugin weight is the root cause.</p>
+              </article>
+              <article class="guide-control-item">
+                <div><h3>Operational risk</h3><p>How much disruption can the business tolerate during a transition?</p></div>
+                <p><strong>Lean modernize</strong> for incremental, low-risk improvements; <strong>plan a staged migration</strong> if a full cutover is necessary.</p>
+              </article>
+              <article class="guide-control-item">
+                <div><h3>Future editing needs</h3><p>Who will update the site after launch, and how often does content actually change?</p></div>
+                <p>Match the stack to real editing frequency instead of carrying a complex CMS for a site that changes a few times a year.</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="guide-section guide-sources" id="sources">
+            <p class="eyebrow">Source notes</p>
+            <h2>Primary references behind the migration and search-integrity parts of this guide.</h2>
+            <ul class="guide-source-list">
+              <li><a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes">Google Search Central — Site move with URL changes</a>: URL mapping, server-side redirects, updating links and sitemaps, keeping redirects in place, and post-move monitoring.</li>
+              <li><a href="https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes">Google Search Central — Site move without URL changes</a>: separating infrastructure changes from URL changes and verifying crawl stability.</li>
+              <li><a href="https://developers.google.com/search/docs/crawling-indexing/301-redirects">Google Search Central — Redirects and Google Search</a>: choosing server-side permanent redirects and avoiding misleading catch-all redirects.</li>
+              <li><a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls">Google Search Central — Canonicalization</a>: aligning redirects, canonicals, internal links, and sitemaps around preferred URLs.</li>
+              <li><a href="https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap">Google Search Central — Build and submit a sitemap</a>: keeping XML sitemaps focused on preferred, index-eligible canonical URLs.</li>
+            </ul>
+            <p class="asset-gap-note">The modernize-vs.-rebuild decision criteria are LDW operating guidance drawn from real delivery practice, not universal rules or guarantees of ranking, traffic, or revenue outcomes.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section guide-related" aria-label="Related">
+      <div class="container">
+        <p class="svc-links">
+          <a class="text-link" href="/services/websites/">Websites service →</a>
+          <a class="text-link" href="/guides/website-ownership-handoff/">Ownership &amp; handoff guide →</a>
+          <a class="text-link" href="/guides/website-maintenance-after-launch/">Website maintenance guide →</a>
+          <a class="text-link" href="/work/">Selected work &amp; client proof →</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--navy band-mesh section--cta-band svc-cta" aria-labelledby="guide-cta-heading">
+      <div class="container svc-cta__inner">
+        <div>
+          <p class="eyebrow">How LDW applies this</p>
+          <h2 id="guide-cta-heading">Start with an honest look at what you already have.</h2>
+          <p class="lede">Whether the right move is targeted modernization, a careful replatform, or a clean rebuild, the goal is a faster, clearer website your business actually owns and can maintain.</p>
+        </div>
+        <div class="actions"><a class="button button--oyster" href="/connect/">Talk through your website</a></div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>
