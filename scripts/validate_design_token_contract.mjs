@@ -7,8 +7,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  hasActiveCssAtRule,
   hasActiveCssImport,
-  parseRootCustomProperties
+  parseRootCustomProperties,
+  parseSelectorCustomProperties
 } from './design_token_contract_lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -158,6 +160,51 @@ function main() {
       const actual = siteProps.get(name);
       if (normalizeHex(actual) !== normalizeHex(entry.literal)) {
         report(`intentional drift ${name} expected ${entry.literal}, found ${actual ?? 'missing'}`);
+      }
+    }
+  }
+
+  if (contract.r5_coastal_theme) {
+    const r5 = contract.r5_coastal_theme;
+    const themeCss = read(r5.source_file);
+    const checkR5Selector = (selector, expectedTokens, label) => {
+      const parsed = parseSelectorCustomProperties(themeCss, selector);
+      if (parsed.error) {
+        report(`${r5.source_file} (${label}) CSS parse error: ${parsed.error}`);
+        return;
+      }
+      if (!parsed.props) {
+        report(`${r5.source_file} missing top-level selector ${selector}`);
+        return;
+      }
+      const contractedNames = new Set(Object.keys(expectedTokens));
+      for (const conflict of parsed.conflicts) {
+        if (contractedNames.has(conflict.name)) {
+          const where = conflict.scope === 'block' ? 'within block' : 'across blocks';
+          report(
+            `${r5.source_file} (${label}) conflicting declarations for ${conflict.name} (${where}): ${conflict.first} vs ${conflict.second}`
+          );
+        }
+      }
+      for (const [name, value] of Object.entries(expectedTokens)) {
+        const actual = parsed.props.get(name);
+        if (value.startsWith('#')) {
+          if (normalizeHex(actual) !== normalizeHex(value)) {
+            report(`r5 ${label} ${name} expected ${value}, found ${actual ?? 'missing'}`);
+          }
+        } else if (actual !== value) {
+          report(`r5 ${label} ${name} expected ${value}, found ${actual ?? 'missing'}`);
+        }
+      }
+    };
+
+    checkR5Selector(r5.base_selector, r5.base_tokens, 'base');
+    checkR5Selector(r5.active_theme_selector, r5.active_theme_tokens, 'd2');
+
+    const baseCss = read(r5.fallback_source_file);
+    for (const atRule of r5.required_fallback_at_rules) {
+      if (!hasActiveCssAtRule(baseCss, atRule)) {
+        report(`${r5.fallback_source_file} missing required active fallback rule: ${atRule}`);
       }
     }
   }

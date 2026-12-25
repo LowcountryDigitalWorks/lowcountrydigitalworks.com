@@ -5,9 +5,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   CssSyntaxError,
+  hasActiveCssAtRule,
   hasActiveCssImport,
   listActiveCssImports,
   parseRootCustomProperties,
+  parseSelectorCustomProperties,
   stripCssComments
 } from '../scripts/design_token_contract_lib.mjs';
 
@@ -136,4 +138,44 @@ test('global.css bare relative import resolves to brand tokens exactly', () => {
 
 test('stripCssComments throws on unclosed block comment', () => {
   assert.throws(() => stripCssComments('/* oops'), CssSyntaxError);
+});
+
+test('parseSelectorCustomProperties extracts exact top-level selector and ignores nested @media overrides', () => {
+  const css = `
+    html[data-dir="l"] { --tap: 44px; --h1-size: 2.8rem; }
+    @media (max-width: 759px) {
+      html[data-dir="l"] { --h1-size: 2.05rem; }
+    }
+  `;
+  const { props, conflicts, error } = parseSelectorCustomProperties(css, 'html[data-dir="l"]');
+  assert.equal(error, undefined);
+  assert.equal(conflicts.length, 0);
+  assert.equal(props.get('--tap'), '44px');
+  assert.equal(props.get('--h1-size'), '2.8rem');
+});
+
+test('parseSelectorCustomProperties fails closed on conflicting duplicate declarations in exact selector', () => {
+  const css = `
+    html[data-dir="l"][data-theme="d2"] {
+      --color-navy: #15241F;
+      --color-navy: #000000;
+    }
+  `;
+  const { conflicts } = parseSelectorCustomProperties(css, 'html[data-dir="l"][data-theme="d2"]');
+  assert.equal(conflicts.length, 1);
+  assert.equal(conflicts[0].name, '--color-navy');
+  assert.equal(conflicts[0].scope, 'block');
+});
+
+test('hasActiveCssAtRule matches active fallback rule and rejects commented-out rule', () => {
+  const active = `
+    @media (prefers-reduced-transparency: reduce) {
+      html[data-dir="l"] .site-header { backdrop-filter: none; }
+    }
+  `;
+  const commented = `
+    /* @media (prefers-reduced-transparency: reduce) { html[data-dir="l"] .site-header { backdrop-filter: none; } } */
+  `;
+  assert.equal(hasActiveCssAtRule(active, '@media (prefers-reduced-transparency: reduce)'), true);
+  assert.equal(hasActiveCssAtRule(commented, '@media (prefers-reduced-transparency: reduce)'), false);
 });

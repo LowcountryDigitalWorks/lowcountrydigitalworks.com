@@ -454,3 +454,134 @@ export function hasActiveCssImport(css, importerRel, expectedResolvedRel) {
     return false;
   }
 }
+
+function normalizeSelector(selector) {
+  return selector.replace(/\s+/g, ' ').trim();
+}
+
+function collectTopLevelSelectorBodies(css, targetSelector) {
+  const expected = normalizeSelector(targetSelector);
+  const bodies = [];
+  let i = 0;
+  let stmtStart = 0;
+  let braceDepth = 0;
+  while (i < css.length) {
+    const ch = css[i];
+    if (ch === '"' || ch === "'") {
+      i = consumeQuotedString(css, i);
+      continue;
+    }
+    if (ch === '/' && css[i + 1] === '*') {
+      i += 2;
+      while (i < css.length && !(css[i] === '*' && css[i + 1] === '/')) i += 1;
+      if (i >= css.length) throw new CssSyntaxError('unclosed block comment', i);
+      i += 2;
+      continue;
+    }
+    if (braceDepth === 0 && ch === ';') {
+      stmtStart = i + 1;
+      i += 1;
+      continue;
+    }
+    if (ch === '{') {
+      if (braceDepth === 0) {
+        const prelude = normalizeSelector(stripCssComments(css.slice(stmtStart, i)));
+        let j = i + 1;
+        const bodyStart = j;
+        let depth = 1;
+        while (j < css.length && depth > 0) {
+          const c = css[j];
+          if (c === '"' || c === "'") {
+            j = consumeQuotedString(css, j);
+            continue;
+          }
+          if (c === '/' && css[j + 1] === '*') {
+            j += 2;
+            while (j < css.length && !(css[j] === '*' && css[j + 1] === '/')) j += 1;
+            if (j >= css.length) throw new CssSyntaxError('unclosed block comment', j);
+            j += 2;
+            continue;
+          }
+          if (c === '{') depth += 1;
+          else if (c === '}') depth -= 1;
+          j += 1;
+        }
+        if (depth !== 0) {
+          throw new CssSyntaxError(`unclosed block for ${prelude || 'selector'}`, bodyStart);
+        }
+        if (prelude === expected) {
+          bodies.push(css.slice(bodyStart, j - 1));
+        }
+        i = j;
+        stmtStart = j;
+        continue;
+      }
+      braceDepth += 1;
+      i += 1;
+      continue;
+    }
+    if (ch === '}') {
+      braceDepth = Math.max(0, braceDepth - 1);
+      i += 1;
+      continue;
+    }
+    i += 1;
+  }
+  return bodies;
+}
+
+/**
+ * Parse effective custom properties from all top-level rule blocks matching an exact selector.
+ * Ignores nested @media/@supports overrides so top-level defaults remain verifiable.
+ */
+export function parseSelectorCustomProperties(css, selector) {
+  let bodies;
+  try {
+    bodies = collectTopLevelSelectorBodies(css, selector);
+  } catch (err) {
+    if (err instanceof CssSyntaxError) {
+      return { props: null, conflicts: [], error: err.message };
+    }
+    throw err;
+  }
+  if (bodies.length === 0) return { props: null, conflicts: [] };
+
+  const merged = new Map();
+  const conflicts = [];
+  for (const body of bodies) {
+    let blockResult;
+    try {
+      blockResult = parseDeclarationsInBody(body);
+    } catch (err) {
+      if (err instanceof CssSyntaxError) {
+        return { props: null, conflicts: [], error: err.message };
+      }
+      throw err;
+    }
+    conflicts.push(...blockResult.conflicts);
+    for (const [name, value] of blockResult.props) {
+      if (merged.has(name) && merged.get(name) !== value) {
+        conflicts.push({ name, first: merged.get(name), second: value, scope: 'blocks' });
+      }
+      merged.set(name, value);
+    }
+  }
+  return { props: merged, conflicts };
+}
+
+/**
+ * Verify an active (uncommented) top-level CSS at-rule header such as
+ * `@media (prefers-reduced-transparency: reduce)` is present with an opening `{`.
+ */
+export function hasActiveCssAtRule(css, expectedHeader) {
+  if (typeof expectedHeader !== 'string' || !expectedHeader.trim()) return false;
+  let stripped;
+  try {
+    stripped = stripCssComments(css);
+  } catch {
+    return false;
+  }
+  const normalizedTarget = normalizeSelector(expectedHeader);
+  const normalizedCss = stripped.replace(/\s+/g, ' ');
+  return normalizedCss.includes(`${normalizedTarget} {`) || normalizedCss.includes(`${normalizedTarget}{`);
+}
