@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "authority_issue": "LowcountryDigitalWorks/lowcountrydigitalworks.com#160",
-  "purpose": "Render-parity contract for Coastal design-system prep; Phase A verifies source alignment without changing built CSS output.",
+  "purpose": "Source-only token and fallback contract for Coastal design-system parity across brand primitives, design/tokens.css, global.css, and the live R5 theme/base layer without changing built CSS output.",
   "brand_literals": {
     "source_files": [
       "brand/colors.json",
@@ -65,8 +65,45 @@
     "intentional_drift": {
       "--focus": {
         "literal": "#235D8C",
-        "note": "Marketing-site focus ring remains on production blue until owner-approved Coastal preview (Phase B). Differs from design/tokens.css --color-focus (#2F766F)."
+        "note": "Marketing-site focus ring remains on production blue (#235D8C) across global.css and R5 theme.css. Differs from design/tokens.css --color-focus (#2F766F)."
       }
     }
+  },
+  "r5_coastal_theme": {
+    "source_file": "src/styles/r5/theme.css",
+    "base_selector": "html[data-dir=\"l\"]",
+    "base_tokens": {
+      "--header-height": "68px",
+      "--mobile-bar-min-height": "48px",
+      "--tap": "44px",
+      "--motion-duration": "180ms"
+    },
+    "active_theme_selector": "html[data-dir=\"l\"][data-theme=\"d2\"]",
+    "active_theme_tokens": {
+      "--color-navy": "#15241F",
+      "--color-teal": "#1E6B66",
+      "--color-oyster": "#EFE9DD",
+      "--color-soft-white": "#F7F4EC",
+      "--color-white": "#FFFFFF",
+      "--color-bg": "#F7F4EC",
+      "--color-surface": "#FFFFFF",
+      "--color-surface-warm": "#EFE9DD",
+      "--color-text": "#15241F",
+      "--color-muted": "#3A4A44",
+      "--color-border": "#D3CDBF",
+      "--color-interactive": "#1E6B66",
+      "--color-interactive-hover": "#15534F",
+      "--color-focus": "#235D8C",
+      "--header-bg-solid": "#EFE9DD",
+      "--plate-bg-solid": "#EFE9DD",
+      "--radius-button": "999px",
+      "--radius-pill": "999px"
+    },
+    "fallback_source_file": "src/styles/r5/base.css",
+    "required_fallback_at_rules": [
+      "@media (prefers-reduced-motion: reduce)",
+      "@media (prefers-reduced-transparency: reduce)",
+      "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))"
+    ]
   }
 }
