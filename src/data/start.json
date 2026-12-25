@@ -1,0 +1,94 @@
+{
+  "page": {
+    "title": "Start a project",
+    "description": "Review Lowcountry Digital Works packages, the Early Founding Customer slot, and the three-step path from a short intake to kickoff. Serving Port Royal, SC and the Beaufort, SC area.",
+    "eyebrow": "Service intake",
+    "heading": "See the work, then start with a short intake.",
+    "lede": "Lowcountry Digital Works is owner-operated from the Beaufort, SC area, including Port Royal, SC. You work directly with Eddie Gugino. Standard packages are quoted after discovery. The only published monthly figure on this page is the limited Early Founding Customer rate."
+  },
+  "founding": {
+    "eyebrow": "Limited founding-client rate",
+    "name": "Early Founding Customer",
+    "amount": "$50",
+    "per": "/mo",
+    "note": "Limited founding-client rate, confirmed by the owner on December 25, 2026.",
+    "body": "A bounded monthly slot for an early client who wants a clear, owner-operated working relationship. Scope, fit, and start date are confirmed in writing before any work begins."
+  },
+  "packages": {
+    "eyebrow": "Standard packages",
+    "title": "Four common starting packages.",
+    "intro": "These names describe typical LDW work. They are not list prices. Every standard package uses a custom quote, and pricing is confirmed during discovery.",
+    "quoteLabel": "Custom quote — request pricing",
+    "discoveryLabel": "Pricing confirmed during discovery",
+    "items": [
+      {
+        "id": "website-care",
+        "name": "Website Care",
+        "href": "/services/website-care/",
+        "summary": "Ongoing attention for a live site: health, updates, and bounded changes after launch."
+      },
+      {
+        "id": "reputation-essentials",
+        "name": "Reputation Essentials",
+        "href": "/services/website-care/",
+        "summary": "A practical review and local-presence starting point, scoped to what the business can actually maintain."
+      },
+      {
+        "id": "ai-workflow-readiness",
+        "name": "AI Workflow Readiness",
+        "href": "/services/business-systems-automation/",
+        "summary": "Map the current workflow first, then decide whether automation or a focused tool is worth adding."
+      },
+      {
+        "id": "custom-astro-site-build",
+        "name": "Custom Astro Site Build",
+        "href": "/services/websites/",
+        "summary": "A customer-owned Astro website with documented handoff, built only after the written scope is agreed."
+      }
+    ]
+  },
+  "services": {
+    "eyebrow": "Core services",
+    "title": "Start from the problem, not a product name.",
+    "intro": "If you are not sure which package fits, use the existing service pages. A short description of what feels slow, confusing, manual, or hard to own is enough."
+  },
+  "steps": {
+    "eyebrow": "What happens next",
+    "title": "Three steps from first note to kickoff.",
+    "items": [
+      {
+        "n": "1",
+        "title": "2-minute intake",
+        "body": "Share what you are trying to improve. Keep passwords, payment data, and other secrets out of the first request."
+      },
+      {
+        "n": "2",
+        "title": "Proposal & SOW review",
+        "body": "Eddie reviews fit, then sends a written proposal and statement of work. Nothing starts from the intake alone."
+      },
+      {
+        "n": "3",
+        "title": "Kickoff & launch",
+        "body": "After you accept the written scope, work begins with a clear kickoff and a documented path to launch or handoff."
+      }
+    ]
+  },
+  "payment": {
+    "eyebrow": "Payment",
+    "title": "Flexible payment options, confirmed in writing.",
+    "body": "Cards and subscriptions can be handled through Stripe. Larger project engagements can use zero-fee ACH invoices. Payment details are confirmed after discovery. This website does not collect card or bank numbers."
+  },
+  "founder": {
+    "eyebrow": "Who you work with",
+    "name": "Edwin (Eddie) Gugino, CISSP",
+    "body": "Eddie is the founder and the person doing the work. He brings 15+ years of security and IT experience, uses no subcontractors, and builds with GitHub, Cloudflare, Astro, TypeScript, and Python."
+  },
+  "intake": {
+    "eyebrow": "Project intake",
+    "title": "Send a discovery request.",
+    "lede": "The intake is a short first step, not a quote or contract. If a hosted form is not configured for this build, the same request can start through Connect, Discovery, text, or email.",
+    "safety": "Do not submit passwords, MFA or recovery codes, API keys, payment-card or bank information, protected health information, or confidential customer records.",
+    "fallbackNote": "This build uses the existing contact path. You can still open Project discovery or text Eddie.",
+    "hostedNote": "The intake opens in a new tab on the hosted form. Read the Privacy Notice before you start."
+  }
+}

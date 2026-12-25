@@ -39,6 +39,7 @@ const routes = [
   '/contact/',
   '/connect/',
   '/discovery/',
+  '/start/',
   '/privacy/',
   '/terms/',
   '/share/',

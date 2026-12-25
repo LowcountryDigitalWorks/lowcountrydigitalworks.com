@@ -34,7 +34,7 @@ const showAnalytics = analyticsEnabled() && analyticsRouteAllowed(Astro.url.path
 const robotsContent = robots ?? (noindex ? 'noindex,nofollow' : undefined);
 const allowFooterSocialProfiles = Astro.url.pathname !== '/share/';
 const path = Astro.url.pathname;
-const r5Paths = new Set(['/', '/about/', '/connect/', '/discovery/', '/work/', '/services/', '/work/document-control/', '/guides/website-maintenance-after-launch/',
+const r5Paths = new Set(['/', '/about/', '/connect/', '/discovery/', '/start/', '/work/', '/services/', '/work/document-control/', '/guides/website-maintenance-after-launch/',
   // k4b: Approach, the guides, Website Check, the Local Visibility sample and Contact join the R5 set.
   '/approach/', '/guides/', '/guides/modernize-or-rebuild-business-website/', '/guides/website-ownership-handoff/', '/website-check/', '/local-visibility-sample/', '/contact/',
   // k4c: the legal pages, Secure Share and the 404 page (built from /404, served for every unknown path) complete the R5 set.
@@ -43,7 +43,7 @@ const isServiceDetail = /^\/services\/[^/]+\/$/.test(path);
 // k4a: every /work/<slug>/ project page shares the R5 project template that Document Control already uses.
 const isWorkDetail = /^\/work\/[^/]+\/$/.test(path);
 const isR5 = r5Paths.has(path) || isServiceDetail || isWorkDetail;
-const showMobileContactBar = !['/discovery/', '/connect/'].includes(path);
+const showMobileContactBar = !['/discovery/', '/connect/', '/start/'].includes(path);
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
