@@ -10,7 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 test.skip(({ isMobile }) => isMobile, 'viewports are set per test');
 
 const KEY = 'ldw-appearance';
-const ROUTES = ['/', '/about/', '/accessibility/', '/approach/', '/connect/', '/contact/', '/discovery/', '/guides/', '/guides/website-maintenance-after-launch/',
+const ROUTES = ['/', '/about/', '/accessibility/', '/approach/', '/connect/', '/contact/', '/discovery/', '/start/', '/guides/', '/guides/website-maintenance-after-launch/',
   '/guides/website-ownership-handoff/', '/local-visibility-sample/', '/privacy/', '/services/', '/services/websites/', '/services/website-care/',
   '/services/business-systems-automation/', '/services/digital-ownership-platform-administration/', '/services/technology-consulting/', '/share/', '/terms/',
   '/website-check/', '/work/', '/work/document-control/', '/work/gas-engine/', '/work/owner-console/', '/work/interview-facilitator/', '/work/reputation/',
@@ -202,7 +202,7 @@ test('k5f: dark mode on all 29 routes at 1440/390/360: axe WCAG A/AA clean, no o
       if (geo.header > 120) fails.push(`${at} header height ${geo.header}`);
       if (geo.logos.join() !== 'false,true,true') fails.push(`${at} logo swap ${geo.logos}`);
       if (!geo.ctlVisible || geo.optSizes.some((s) => s < 44)) fails.push(`${at} control ${geo.ctlVisible} ${geo.optSizes}`);
-      if (width < 768 && !['/discovery/', '/connect/'].includes(r) && r !== '/404.html' && geo.bar && geo.bar < 44) fails.push(`${at} contact bar ${geo.bar}`);
+      if (width < 768 && !['/discovery/', '/connect/', '/start/'].includes(r) && r !== '/404.html' && geo.bar && geo.bar < 44) fails.push(`${at} contact bar ${geo.bar}`);
       // The footer control is reachable above the contact bar at the end of the page.
       if (width < 768) {
         await control(page).scrollIntoViewIfNeeded();

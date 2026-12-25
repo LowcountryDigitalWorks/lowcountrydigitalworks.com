@@ -8,6 +8,7 @@ Lowcountry Digital Works LLC is based in Beaufort, SC and serves Beaufort, Port 
 
 - [Home](https://lowcountrydigitalworks.com/): Overview of Lowcountry Digital Works services, approach, and contact paths.
 - [Services](https://lowcountrydigitalworks.com/services/): Managed IT, websites, website care, business systems, automation, digital ownership, and consulting.
+- [Start](https://lowcountrydigitalworks.com/start/): Packages, Early Founding Customer slot, and the three-step intake path.
 - [Approach](https://lowcountrydigitalworks.com/approach/): How LDW scopes, builds, documents, and hands off maintainable systems.
 - [About](https://lowcountrydigitalworks.com/about/): About founder Eddie Gugino and Lowcountry Digital Works LLC.
 - [Connect](https://lowcountrydigitalworks.com/connect/): Email, text/phone, and discovery entry points.
