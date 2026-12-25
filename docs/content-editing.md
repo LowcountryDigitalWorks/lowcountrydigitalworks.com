@@ -11,6 +11,7 @@ Lowcountry Digital Works keeps public business copy in simple repository-control
 - `src/data/approach.json` — Assess/Build/Handoff copy, planning questions, operating principles, and handoff guidance.
 - `src/data/about.json` — About-page positioning, principles, lean-business explanation, and fit statement.
 - `src/data/contact.json` — Contact guidance, founder display name/role, public email, public business phone display/dial value, verified Facebook/X profile URLs, safety notes, and next-step explanation.
+- `src/data/start.json` — `/start/` package names, quote-only pricing copy, Early Founding Customer rate, onboarding steps, payment-option copy, and intake notes.
 
 `src/pages/services/[slug].astro` and `src/pages/work/[slug].astro` generate the focused detail routes from repository-controlled data. `src/pages/connect.astro` owns the stable QR/contact destination, while `public/eddie-gugino-lowcountry-digital-works.vcf` is the portable public contact card.
 

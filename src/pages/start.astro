@@ -1,0 +1,123 @@
+---
+import { ldwNav } from '../lib/analytics-config.mjs';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectIntakeRequest from '../components/ProjectIntakeRequest.astro';
+import start from '../data/start.json';
+import services from '../data/services.json';
+---
+<BaseLayout title={start.page.title} description={start.page.description}>
+  <section class="page-hero page-hero--fit" aria-labelledby="start-heading">
+    <div class="container">
+      <div class="page-hero-plate">
+        <p class="eyebrow">{start.page.eyebrow}</p>
+        <h1 id="start-heading">{start.page.heading}</h1>
+        <p class="lede">{start.page.lede}</p>
+        <div class="actions">
+          <a class="button" href="#intake">Start the intake</a>
+          <a class="text-link" href="#packages">See packages</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="founding" aria-labelledby="founding-title">
+    <div class="container">
+      <article class="start-founding">
+        <p class="eyebrow">{start.founding.eyebrow}</p>
+        <h2 id="founding-title">{start.founding.name}</h2>
+        <p class="start-founding__price"><span>{start.founding.amount}</span><span>{start.founding.per}</span></p>
+        <p>{start.founding.note}</p>
+        <p>{start.founding.body}</p>
+        <p><a class="button" href="#intake">Request the founding-client conversation</a></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section section--plain" id="packages" aria-labelledby="packages-title">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">{start.packages.eyebrow}</p>
+        <h2 id="packages-title">{start.packages.title}</h2>
+        <p class="lede">{start.packages.intro}</p>
+      </div>
+      <div class="start-packages">
+        {start.packages.items.map((item) => (
+          <article class="start-package" aria-labelledby={`package-${item.id}`}>
+            <h3 id={`package-${item.id}`}>{item.name}</h3>
+            <p>{item.summary}</p>
+            <p class="start-package__quote">{start.packages.quoteLabel}</p>
+            <p class="start-package__quote">{start.packages.discoveryLabel}</p>
+            <p><a class="text-link" href={item.href} {...ldwNav('content', Astro.url.pathname)}>Read the related service <span aria-hidden="true">→</span></a></p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="core-services" aria-labelledby="core-services-title">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">{start.services.eyebrow}</p>
+        <h2 id="core-services-title">{start.services.title}</h2>
+        <p class="lede">{start.services.intro}</p>
+      </div>
+      <ul class="start-services">
+        {services.families.map((family) => (
+          <li>
+            <a href={family.primaryHref} {...ldwNav('service_card', Astro.url.pathname)}>
+              <strong>{family.name}</strong>
+              <span>{family.description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--warm" id="next" aria-labelledby="next-title">
+    <div class="container">
+      <div class="section-heading">
+        <p class="eyebrow">{start.steps.eyebrow}</p>
+        <h2 id="next-title">{start.steps.title}</h2>
+      </div>
+      <ol class="start-steps">
+        {start.steps.items.map((step) => (
+          <li>
+            <p class="start-steps__n" aria-hidden="true">{step.n}</p>
+            <h3>{step.title}</h3>
+            <p>{step.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--plain" id="payment" aria-labelledby="payment-title">
+    <div class="container readable">
+      <p class="eyebrow">{start.payment.eyebrow}</p>
+      <h2 id="payment-title">{start.payment.title}</h2>
+      <p>{start.payment.body}</p>
+    </div>
+  </section>
+
+  <section class="section" id="founder" aria-labelledby="start-founder-title">
+    <div class="container start-founder">
+      <img
+        src="/founder/eddie-gugino-founder.webp"
+        alt="Eddie Gugino, founder of Lowcountry Digital Works"
+        width="320"
+        height="320"
+        decoding="async"
+        loading="lazy"
+      />
+      <div>
+        <p class="eyebrow">{start.founder.eyebrow}</p>
+        <h2 id="start-founder-title">{start.founder.name}</h2>
+        <p>{start.founder.body}</p>
+        <p>Based in the Beaufort, SC area, serving Port Royal, SC and nearby Lowcountry businesses.</p>
+      </div>
+    </div>
+  </section>
+
+  <ProjectIntakeRequest placement="start_intake" />
+</BaseLayout>

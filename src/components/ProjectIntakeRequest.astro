@@ -1,0 +1,47 @@
+---
+import { ldw } from '../lib/analytics-config.mjs';
+import { INTAKE_DISCOVERY_HREF, intakeHandoff } from '../lib/intake-form-config.mjs';
+import contact from '../data/contact.json';
+import start from '../data/start.json';
+
+const { placement = 'start_intake' } = Astro.props;
+const handoff = intakeHandoff();
+const hosted = handoff.mode === 'formaloo';
+---
+<section class="section section--navy band-mesh start-intake" id="intake" aria-labelledby="start-intake-title">
+  <div class="container start-intake__grid">
+    <div>
+      <p class="eyebrow">{start.intake.eyebrow}</p>
+      <h2 id="start-intake-title">{start.intake.title}</h2>
+      <p class="lede">{start.intake.lede}</p>
+      <p>{start.intake.safety}</p>
+      <p><a class="text-link text-link--light" href="/privacy/">Privacy Notice</a></p>
+    </div>
+    <aside class="start-intake__panel" aria-label="Start a discovery request">
+      <div class="actions">
+        {hosted ? (
+          <a
+            class="button button--oyster"
+            href={handoff.href}
+            {...ldw('discovery_handoff_click', { placement })}
+            target="_blank"
+            rel="noopener noreferrer"
+            referrerpolicy="no-referrer"
+          >{handoff.label} <span aria-hidden="true">↗</span></a>
+        ) : (
+          <a class="button button--oyster" href={handoff.href}>{handoff.label}</a>
+        )}
+      </div>
+      <p>{hosted ? start.intake.hostedNote : start.intake.fallbackNote}</p>
+      <p>
+        <a class="text-link text-link--light" href={INTAKE_DISCOVERY_HREF}>Open the existing guided request</a>
+      </p>
+      <p>
+        <a class="text-link text-link--light" href={`sms:${contact.phone.number}`} {...ldw('contact_method_click', { method: 'sms', placement })}>or text Eddie, {contact.phone.display}</a>
+      </p>
+      <p>
+        <a class="text-link text-link--light" href={`mailto:${contact.email.address}`} {...ldw('contact_method_click', { method: 'email', placement })}>{contact.email.address}</a>
+      </p>
+    </aside>
+  </div>
+</section>
