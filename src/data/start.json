@@ -86,7 +86,7 @@
   "intake": {
     "eyebrow": "Project intake",
     "title": "Send a discovery request.",
-    "lede": "The intake is a short first step, not a quote or contract. If a hosted form is not configured for this build, the same request can start through Connect, Discovery, text, or email.",
+    "lede": "The intake is a short first step, not a quote or contract. If the hosted form is unavailable, the same request can start through Connect, Discovery, text, or email.",
     "safety": "Do not submit passwords, MFA or recovery codes, API keys, payment-card or bank information, protected health information, or confidential customer records.",
     "fallbackNote": "This build uses the existing contact path. You can still open Project discovery or text Eddie.",
     "hostedNote": "The intake opens in a new tab on the hosted form. Read the Privacy Notice before you start."
