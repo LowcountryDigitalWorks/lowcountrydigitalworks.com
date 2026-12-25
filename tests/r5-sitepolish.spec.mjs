@@ -12,11 +12,11 @@ const PAGES = ['/', '/about/', '/connect/', '/discovery/', '/work/', '/work/docu
 const K4A = ['/work/gas-engine/', '/work/document-control/', '/work/owner-console/', '/work/interview-facilitator/', '/work/reputation/', '/work/secure-exchange/',
   '/services/websites/', '/services/website-care/', '/services/business-systems-automation/', '/services/digital-ownership-platform-administration/', '/services/technology-consulting/'];
 // K4B = batch k4b: Approach, the guides, Website Check, the Local Visibility sample and Contact.
-const K4B = ['/approach/', '/guides/', '/guides/website-maintenance-after-launch/', '/guides/website-ownership-handoff/', '/website-check/', '/local-visibility-sample/', '/contact/'];
+const K4B = ['/approach/', '/guides/', '/guides/modernize-or-rebuild-business-website/', '/guides/website-maintenance-after-launch/', '/guides/website-ownership-handoff/', '/website-check/', '/local-visibility-sample/', '/contact/'];
 // K4C = batch k4c, the last: the legal pages, Secure Share and the 404 page (reached through an unknown path). With k4c every route is on R5.
 const K4C = ['/accessibility/', '/privacy/', '/terms/', '/share/', '/this-page-does-not-exist/'];
 // All 29 built routes (the 404 page is reached through an unknown path). Since k4c every one of them must pass; there is no baseline mode.
-const ALL_ROUTES = ['/', '/about/', '/accessibility/', '/approach/', '/connect/', '/contact/', '/discovery/', '/guides/', '/guides/website-maintenance-after-launch/',
+const ALL_ROUTES = ['/', '/about/', '/accessibility/', '/approach/', '/connect/', '/contact/', '/discovery/', '/guides/', '/guides/modernize-or-rebuild-business-website/', '/guides/website-maintenance-after-launch/',
   '/guides/website-ownership-handoff/', '/local-visibility-sample/', '/privacy/', '/services/', '/services/websites/', '/services/website-care/',
   '/services/business-systems-automation/', '/services/digital-ownership-platform-administration/', '/services/technology-consulting/', '/share/', '/terms/',
   '/website-check/', '/work/', '/work/document-control/', '/work/gas-engine/', '/work/owner-console/', '/work/interview-facilitator/', '/work/reputation/',
@@ -512,7 +512,7 @@ test('k4b: the seven k4b routes are on R5 with a mesh on every navy band; Approa
   expect(await stages.locator('.flow__step').first().evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none');
   await expect(page.locator('.approach-expectations [data-carousel-slide] > .card.depth-card')).toHaveCount(4);
   await page.goto('/guides/');
-  await expect(page.locator('.guide-card.depth-card')).toHaveCount(2);
+  await expect(page.locator('.guide-card.depth-card')).toHaveCount(3);
   await page.goto('/contact/');
   await expect(page.locator('.contact-safety.depth-card')).toHaveCount(2);
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -526,7 +526,7 @@ test('k4b: guide source links, Website Check and Local Visibility summaries and 
   test.setTimeout(120_000);
   for (const [width, height] of WIDTHS) {
     await page.setViewportSize({ width, height });
-    for (const route of ['/guides/website-maintenance-after-launch/', '/guides/website-ownership-handoff/']) {
+    for (const route of ['/guides/modernize-or-rebuild-business-website/', '/guides/website-maintenance-after-launch/', '/guides/website-ownership-handoff/']) {
       await page.goto(route);
       const links = page.locator('.guide-source-list a');
       expect(await links.count(), `${route} sources`).toBeGreaterThan(0);

@@ -24,9 +24,13 @@ PUBLIC_ROUTES=[
  '/work/document-control/',
  '/work/secure-exchange/',
  '/work/gas-engine/',
+ '/work/owner-console/',
+ '/work/reputation/',
+ '/work/interview-facilitator/',
  '/approach/',
  '/about/',
  '/guides/',
+ '/guides/modernize-or-rebuild-business-website/',
  '/guides/website-maintenance-after-launch/',
  '/guides/website-ownership-handoff/',
  '/contact/',
@@ -43,7 +47,7 @@ REQUIRED=[
  'brand/logo/lowcountry-digital-works-logo-horizontal.svg','brand/logo/lowcountry-digital-works-logo-horizontal-white.svg',
  'brand/icons/favicon.svg','brand/social/social-card-1200x630.png','design/brand-production-validation.md','src/pages/index.astro','src/pages/services.astro',
  'src/pages/services/[slug].astro','src/pages/work.astro','src/pages/work/[slug].astro','src/pages/approach.astro','src/pages/about.astro',
- 'src/pages/contact.astro','src/pages/connect.astro','src/pages/privacy.astro','src/pages/accessibility.astro','src/pages/terms.astro','src/pages/share.astro','src/pages/guides/index.astro','src/pages/guides/website-maintenance-after-launch.astro','src/pages/guides/website-ownership-handoff.astro','src/data/work.json','src/data/service-details.json',
+ 'src/pages/contact.astro','src/pages/connect.astro','src/pages/privacy.astro','src/pages/accessibility.astro','src/pages/terms.astro','src/pages/share.astro','src/pages/guides/index.astro','src/pages/guides/modernize-or-rebuild-business-website.astro','src/pages/guides/website-maintenance-after-launch.astro','src/pages/guides/website-ownership-handoff.astro','src/data/work.json','src/data/service-details.json',
  'public/eddie-gugino-lowcountry-digital-works.vcf','public/technology/github.svg','public/technology/cloudflare.svg','public/technology/astro.svg',
  'public/technology/typescript.svg','public/technology/python.svg','docs/technology-marks.md','public/_headers','public/robots.txt','public/sitemap.xml',
  'tests/worker-unit.mjs','tests/dependency-audit-policy.unit.mjs','tests/validate-workflow-policy.unit.py',
@@ -234,6 +238,20 @@ if 'Static / low-runtime' not in maintenance_guide_source or 'CMS / plugin-heavy
  error('maintenance guide must preserve static-vs-CMS distinction')
 if 'Donovan Family Dentistry' in maintenance_guide_source or 'East Coast Foam' in maintenance_guide_source:
  error('maintenance guide must not publish gated customer names')
+
+modernize_guide_source=(ROOT/'src/pages/guides/modernize-or-rebuild-business-website.astro').read_text()
+for required_modernize_source in [
+ 'https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes',
+ 'https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes',
+ 'https://developers.google.com/search/docs/crawling-indexing/301-redirects',
+ 'https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls',
+ 'https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap',
+]:
+ if required_modernize_source not in modernize_guide_source: error(f'modernize/rebuild guide missing primary-source reference: {required_modernize_source}')
+if 'blanket redirects to the homepage' not in modernize_guide_source.lower():
+ error('modernize/rebuild guide must warn against blanket homepage redirects')
+if 'Donovan Family Dentistry' in modernize_guide_source or 'East Coast Foam' in modernize_guide_source:
+ error('modernize/rebuild guide must not publish gated customer names')
 
 class P(HTMLParser):
  def __init__(self):

@@ -33,6 +33,7 @@ const routes = [
   '/approach/',
   '/about/',
   '/guides/',
+  '/guides/modernize-or-rebuild-business-website/',
   '/guides/website-maintenance-after-launch/',
   '/guides/website-ownership-handoff/',
   '/contact/',
@@ -120,6 +121,8 @@ test('services page presents four problem-led service families and detail routes
   // R5 interiors: three example outcomes per page; the fourth Websites outcome is the documentation line in "What the work covers".
   await expect(page.locator('.svc-outcomes__item')).toHaveCount(3);
   await expect(page.getByRole('heading', { name: 'A clearer first impression' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Read the modernize vs. rebuild guide →' }))
+    .toHaveAttribute('href', '/guides/modernize-or-rebuild-business-website/');
   await expect(page.getByText('That operating discipline is evidence of the method, not a client case study.', { exact: false })).toBeVisible();
 });
 test('Digital Ownership service provides a contextual path to the first-hand ownership guide', async ({ page }) => {
@@ -232,8 +235,9 @@ test('Approach matches the accepted assess, improve-or-build, handoff-or-care me
 test('Guides remain small, first-hand, source-linked, and publicity-safe', async ({ page }) => {
   await page.goto('/guides/');
   await expect(page.getByRole('heading', { level: 1, name: 'Practical guidance for owning and operating your digital systems.' })).toBeVisible();
-  await expect(page.locator('.guide-card')).toHaveCount(2);
+  await expect(page.locator('.guide-card')).toHaveCount(3);
   await expect(page.getByRole('link', { name: 'Read the ownership guide →' })).toHaveAttribute('href', '/guides/website-ownership-handoff/');
+  await expect(page.getByRole('link', { name: 'Read the modernize vs. rebuild guide →' })).toHaveAttribute('href', '/guides/modernize-or-rebuild-business-website/');
   await expect(page.getByRole('link', { name: 'Read the maintenance guide →' })).toHaveAttribute('href', '/guides/website-maintenance-after-launch/');
   await expect(page.getByText('No publishing treadmill.')).toBeVisible();
   await expect(page.locator('#main-content')).not.toContainText('Donovan Family Dentistry');
@@ -276,6 +280,27 @@ test('Guides remain small, first-hand, source-linked, and publicity-safe', async
   await expect(page.getByRole('link', { name: 'Website Care service' })).toHaveAttribute('href', '/services/website-care/');
   await expect(page.getByRole('link', { name: 'Ownership & handoff guide' })).toHaveAttribute('href', '/guides/website-ownership-handoff/');
   await expect(page.getByRole('link', { name: 'Talk through your site' })).toHaveAttribute('href', '/connect/');
+  await expect(page.locator('#main-content')).not.toContainText('Donovan Family Dentistry');
+  await expect(page.locator('#main-content')).not.toContainText('East Coast Foam');
+  await expect(page.locator('#main-content form')).toHaveCount(0);
+
+  await page.goto('/guides/modernize-or-rebuild-business-website/');
+  await expect(page.getByRole('heading', { level: 1, name: /Modernize or rebuild\? How to decide what your business website actually needs/i })).toBeVisible();
+  await expect(page.locator('article[itemtype="https://schema.org/Article"]')).toHaveCount(1);
+  await expect(page.locator('article [itemprop="author"][itemtype="https://schema.org/Person"] [itemprop="name"]')).toHaveText('Eddie Gugino');
+  await expect(page.locator('time[itemprop="dateModified"]')).toHaveAttribute('datetime', '2026-12-25');
+  await expect(page.locator('[itemprop="publisher"][itemid="https://lowcountrydigitalworks.com/#organization"]')).toHaveCount(1);
+  await expect(page.getByText('Do not rebuild a business website because of age alone.')).toBeVisible();
+  await expect(page.getByText('blanket redirects to the homepage', { exact: false })).toBeVisible();
+  await expect(page.locator('.guide-control-item')).toHaveCount(8);
+  await expect(page.locator('.guide-source-list a')).toHaveCount(5);
+  await expect(page.locator('a[href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes"]')).toBeVisible();
+  await expect(page.locator('a[href="https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes"]')).toBeVisible();
+  await expect(page.locator('a[href="https://developers.google.com/search/docs/crawling-indexing/301-redirects"]')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Websites service →' })).toHaveAttribute('href', '/services/websites/');
+  await expect(page.getByRole('link', { name: 'Ownership & handoff guide →' })).toHaveAttribute('href', '/guides/website-ownership-handoff/');
+  await expect(page.getByRole('link', { name: 'Website maintenance guide →' })).toHaveAttribute('href', '/guides/website-maintenance-after-launch/');
+  await expect(page.getByRole('link', { name: 'Talk through your website' })).toHaveAttribute('href', '/connect/');
   await expect(page.locator('#main-content')).not.toContainText('Donovan Family Dentistry');
   await expect(page.locator('#main-content')).not.toContainText('East Coast Foam');
   await expect(page.locator('#main-content form')).toHaveCount(0);
@@ -824,10 +849,14 @@ test('sitemap includes expanded public routes and excludes Secure Share', async 
   expect(xml).toContain('https://lowcountrydigitalworks.com/connect/');
   expect(xml).not.toContain('https://lowcountrydigitalworks.com/contact/');
   expect(xml).toContain('https://lowcountrydigitalworks.com/guides/');
+  expect(xml).toContain('https://lowcountrydigitalworks.com/guides/modernize-or-rebuild-business-website/');
   expect(xml).toContain('https://lowcountrydigitalworks.com/guides/website-maintenance-after-launch/');
   expect(xml).toContain('https://lowcountrydigitalworks.com/guides/website-ownership-handoff/');
   expect(xml).toContain('https://lowcountrydigitalworks.com/services/website-care/');
   expect(xml).toContain('https://lowcountrydigitalworks.com/work/gas-engine/');
+  expect(xml).toContain('https://lowcountrydigitalworks.com/work/owner-console/');
+  expect(xml).toContain('https://lowcountrydigitalworks.com/work/reputation/');
+  expect(xml).toContain('https://lowcountrydigitalworks.com/work/interview-facilitator/');
   expect(xml).not.toContain('https://lowcountrydigitalworks.com/share');
 });
 

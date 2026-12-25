@@ -6,6 +6,7 @@ All notable repository and website changes are recorded here.
 
 ### Added
 
+- WEB-GUIDE-001 adds the first-hand field note at `/guides/modernize-or-rebuild-business-website/`, indexes it on `/guides/`, links it from `/services/websites/` via the existing `service-details.json` guide relationship, and registers the guide plus the three product-approved Work detail routes (`/work/owner-console/`, `/work/reputation/`, `/work/interview-facilitator/`) in `public/sitemap.xml`, `wrangler.jsonc`, `scripts/validate_repository.py`, and browser/indexability regressions.
 - WEB-TRUST-001 routes the existing permissioned East Coast Foam and Donovan Family Dentistry proof into the homepage and Websites service decision paths using stable client-work identifiers and a data-first service relationship.
 - Added focused browser/data regressions for exact client links, client-before-internal reading order, preserved internal project routes/thumbnails, Websites-service relationship integrity, claim guards, and mobile overflow.
 - Added a permissioned `Client work` section to `/work/` for East Coast Foam and Donovan Family Dentistry, clearly separated from LDW-owned systems and internal proof with factual live-site and ownership boundaries.
@@ -34,6 +35,7 @@ All notable repository and website changes are recorded here.
 
 ### Security / privacy / cost
 
+- WEB-GUIDE-001 adds static editorial content and deterministic route/sitemap registration only; no new dependency, CMS, form, tracker, analytics, provider/DNS mutation, or recurring cost ($0).
 - WEB-TRUST-001 adds no new client claim, testimonial, logo, screenshot, iframe/embed, tracker, analytics, dependency, runtime processor, customer data, PHI/CUI, or recurring cost; it inherits the verified protected-main dependency/security baseline and does not modify dependency policy or risk acceptances.
 - WEB-PROOF-001 adds no testimonial, logo, screenshot, client tracking, analytics, authentication, runtime processor, new dependency, customer data, PHI/CUI, or recurring cost; client proof is limited to owner-permissioned factual public work and explicit non-claims.
 - WEB-FOUNDER-001 adds no LinkedIn script, embed, tracker, analytics, authentication, new dependency, runtime service, third-party image request, or recurring cost; the profile link uses LinkedIn’s official self-hosted blue `[in]` logo.

@@ -16,6 +16,8 @@
       "Repository, hosting, deployment, handoff, and rollback documentation"
     ],
     "ownership": "Production accounts should remain customer-owned where practical, with LDW using named, scoped access.",
+    "guideHref": "/guides/modernize-or-rebuild-business-website/",
+    "guideLabel": "Read the modernize vs. rebuild guide",
     "cta": "Discuss a website project",
     "faqs": [
       {
