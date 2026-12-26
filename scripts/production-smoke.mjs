@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { appendFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { CSP_ADDITIONS } from '../src/lib/analytics-config.mjs';
 
 export const PRODUCTION_ORIGIN = 'https://lowcountrydigitalworks.com';
 export const MIN_HSTS_MAX_AGE = 15_552_000;
@@ -54,7 +55,7 @@ const USER_AGENT = 'LDW-Production-Smoke/1.0 (+https://lowcountrydigitalworks.co
 // PRODUCTION_ANALYTICS_EXPECTED=1 so it asserts the ON state (analytics disclosure, extended CSP, loader tag) instead of the OFF state.
 export const PRIVACY_MARKER_OFF = 'does not intentionally use advertising trackers, behavioral analytics, nonessential cookies';
 export const PRIVACY_MARKER_ON = 'uses analytics and site-experience tools';
-export const ANALYTICS_CSP_ORIGINS = ['googletagmanager.com', 'google-analytics.com', 'analytics.google.com', 'clarity.ms', 'c.bing.com'];
+export const ANALYTICS_CSP_ORIGINS = [...new Set(Object.values(CSP_ADDITIONS).flat().map(origin => new URL(origin.replace('*.', 'wildcard.')).hostname.replace(/^(?:www|scripts|wildcard)\./, '')))];
 const analyticsExpected = process.env.PRODUCTION_ANALYTICS_EXPECTED === '1';
 
 export function assertAnalyticsCsp(csp, expected) {
@@ -62,7 +63,16 @@ export function assertAnalyticsCsp(csp, expected) {
   if (!expected) {
     for (const origin of ANALYTICS_CSP_ORIGINS) assert.ok(!has(origin), 'analytics OFF: CSP must not allow ' + origin);
   } else {
-    for (const origin of ANALYTICS_CSP_ORIGINS) assert.ok(has(origin), 'analytics ON: CSP must allow ' + origin);
+    const directives = new Map();
+    for (const part of csp.split(';')) {
+      const [name, ...tokens] = part.trim().split(/\s+/);
+      if (!name) continue;
+      assert.ok(!directives.has(name.toLowerCase()), 'duplicate CSP directive: ' + name);
+      directives.set(name.toLowerCase(), new Set(tokens));
+    }
+    for (const [directive, origins] of Object.entries(CSP_ADDITIONS)) {
+      for (const origin of origins) assert.ok(directives.get(directive)?.has(origin), 'analytics ON: ' + directive + ' must allow ' + origin);
+    }
     assert.match(csp, /script-src\s+'self'[^;]*https:\/\/www\.googletagmanager\.com/i, 'analytics ON: script-src must allow GTM/gtag');
   }
   assert.doesNotMatch(csp, /unsafe-eval|unsafe-inline/i, 'CSP must never allow unsafe-eval or unsafe-inline');
@@ -95,7 +105,7 @@ const routeChecks = [
   ['/services/business-systems-automation/', null],
   ['/services/website-care/', null],
   ['/work/', 'See the problem, the proof, and the boundary.'],
-  ['/work/gas-engine/', 'Internal evidence infrastructure'],
+  ['/work/gas-engine/', 'An actively developed internal tool with a current Workbench for reviewing website and search evidence.'],
   ['/about/', 'Local, practical, and accountable by design.'],
   ['/connect/', 'Tell me what is getting in the way.'],
   ['/privacy/', analyticsExpected ? PRIVACY_MARKER_ON : PRIVACY_MARKER_OFF],
@@ -354,6 +364,7 @@ export async function runProductionSmoke() {
     assertContentType(response, 'text/html');
     const body = await response.text();
     assertHtmlPage(body, new URL(path, configured).href, marker);
+    if (path === '/work/gas-engine/') assert.ok(body.includes('There is no customer login, automatic website change, or standalone product release.'), 'G.A.S. internal-only boundary must remain explicit');
     assertNoCarePreview(body, path);
     assertAnalyticsHtml(body, analyticsExpected);
     if (path === '/privacy/') {
