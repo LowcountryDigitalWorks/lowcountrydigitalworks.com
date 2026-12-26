@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "SEO help for Hilton Head inquiries, considered case by case",
+  "serviceType": "SEO",
+  "provider": {
+    "@id": "https://lowcountrydigitalworks.com/#localbusiness"
+  },
+  "areaServed": [
+    "Beaufort, SC area",
+    "Lowcountry, SC"
+  ],
+  "url": "https://lowcountrydigitalworks.com/hilton-head-seo/"
+};
+---
+<BaseLayout
+  title="Hilton Head SEO Inquiries"
+  description="SEO help for Hilton Head inquiries, considered case by case. Lowcountry Digital Works serves Beaufort, Port Royal, and Lowcountry businesses from the Beaufort, SC area."
+  canonicalPath="/hilton-head-seo/"
+  noindex={true}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+  <section class="page-hero page-hero--fit" aria-labelledby="local-heading">
+    <div class="container">
+      <div class="page-hero-plate readable">
+        <p class="eyebrow">Draft · Case-by-case inquiries</p>
+        <h1 id="local-heading">SEO help for Hilton Head inquiries, considered case by case</h1>
+        <p class="lede">Lowcountry Digital Works serves Beaufort, Port Royal, and Lowcountry businesses, including Bluffton, from the Beaufort, SC area. SEO inquiries from Hilton Head are considered case by case.</p>
+        <div class="actions">
+          <a class="button" href="/contact/">Start a conversation</a>
+          <a class="text-link" href="/discovery/">Describe your project</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plain" aria-labelledby="local-section-1">
+    <div class="container readable">
+      <h2 id="local-section-1">Serving Beaufort, Port Royal, and Lowcountry businesses</h2>
+      <p>Our regular work is with businesses in Beaufort, Port Royal, Bluffton, and nearby Lowcountry communities. That includes local search reviews, Google Business Profile cleanup, and technical fixes on websites the business owns.</p>
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-section-2">
+    <div class="container readable">
+      <h2 id="local-section-2">Hilton Head work is considered case by case</h2>
+      <p>This page is a draft for inquiries that come from Hilton Head. It does not describe Hilton Head as a routine service area or an office location. If you are reaching out from Hilton Head, tell us about your business and goals, and we will let you know whether we are a good fit.</p>
+    </div>
+  </section>
+
+  <section class="section section--plain" aria-labelledby="local-section-3">
+    <div class="container readable">
+      <h2 id="local-section-3">What an SEO review covers</h2>
+      <p>When an inquiry is a fit, an SEO review typically looks at:</p>
+      <ul>
+        <li>How clearly your pages describe your services</li>
+        <li>Whether search engines can crawl and index the site</li>
+        <li>Consistency of business details across your website and listings</li>
+        <li>Google Business Profile completeness and accuracy</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-section-4">
+    <div class="container readable">
+      <h2 id="local-section-4">Start with a conversation</h2>
+      <p>The first step is a short conversation. We do not promise rankings or results; we explain what we find and what we would change.</p>
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-links-heading">
+    <div class="container readable">
+      <h2 id="local-links-heading">Related pages</h2>
+      <ul>
+        <li><a class="text-link" href="/services/">All services</a></li>
+        <li><a class="text-link" href="/services/websites/">Website design</a></li>
+        <li><a class="text-link" href="/services/website-care/">Website care</a></li>
+        <li><a class="text-link" href="/work/">Our work</a></li>
+        <li><a class="text-link" href="/about/">About</a></li>
+        <li><a class="text-link" href="/bluffton-seo/">Bluffton SEO</a></li>
+        <li><a class="text-link" href="/hilton-head-web-design/">Hilton Head web design inquiries</a></li>
+        <li><a class="text-link" href="/contact/">Contact</a></li>
+      </ul>
+      <div class="actions">
+        <a class="button" href="/contact/">Start a conversation</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

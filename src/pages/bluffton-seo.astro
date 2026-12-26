@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
+
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Bluffton SEO company for local businesses",
+  "serviceType": "SEO",
+  "provider": {
+    "@id": "https://lowcountrydigitalworks.com/#localbusiness"
+  },
+  "areaServed": [
+    "Bluffton, SC",
+    "Beaufort, SC area"
+  ],
+  "url": "https://lowcountrydigitalworks.com/bluffton-seo/"
+};
+const faqs = [
+  {
+    "question": "Do you guarantee first-page rankings?",
+    "answer": "No. Rankings depend on many factors outside anyone's control. We focus on accurate information, useful pages, and technical health, and we report what changed."
+  },
+  {
+    "question": "Do I keep ownership of my website and accounts?",
+    "answer": "Yes. Your domain, hosting, website files, and business profiles stay in your name, and we document the handoff."
+  },
+  {
+    "question": "Where is Lowcountry Digital Works based?",
+    "answer": "We are based in the Beaufort, SC area and work with businesses in Beaufort, Port Royal, Bluffton, and nearby Lowcountry communities."
+  }
+];
+---
+<BaseLayout
+  title="Bluffton SEO Company"
+  description="Local SEO for Bluffton, SC businesses from Lowcountry Digital Works, based in the Beaufort, SC area. Practical search, Google Business Profile, and site fixes you own."
+  canonicalPath="/bluffton-seo/"
+>
+  <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+  <section class="page-hero page-hero--fit" aria-labelledby="local-heading">
+    <div class="container">
+      <div class="page-hero-plate readable">
+        <p class="eyebrow">Bluffton, SC · Local SEO</p>
+        <h1 id="local-heading">Bluffton SEO company for local businesses</h1>
+        <p class="lede">Lowcountry Digital Works works with Bluffton businesses on practical local search: clear service pages, an accurate Google Business Profile, and technical fixes on a website you own. We are based in the Beaufort, SC area.</p>
+        <div class="actions">
+          <a class="button" href="/contact/">Start a conversation</a>
+          <a class="text-link" href="/discovery/">Describe your project</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plain" aria-labelledby="local-section-1">
+    <div class="container readable">
+      <h2 id="local-section-1">Local SEO in Bluffton, SC</h2>
+      <p>Bluffton customers usually search for a service plus a place, then compare the businesses that show up. Local SEO is the work of making your business easy to find and easy to trust in those results: accurate business details, pages that answer the questions people actually ask, and a site that search engines can crawl.</p>
+      <p>Bluffton is part of the area we already serve, alongside Beaufort and Port Royal. The work is owner-operated, so you talk directly with the person doing it.</p>
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-section-2">
+    <div class="container readable">
+      <h2 id="local-section-2">What a Bluffton SEO engagement includes</h2>
+      <p>Scope depends on your site and your goals. A typical engagement starts with a review and then focuses on the fixes that matter most.</p>
+      <ul>
+        <li>A review of your current pages, titles, descriptions, and internal links</li>
+        <li>Technical checks for crawlability, indexing, mobile usability, and page speed</li>
+        <li>Service and location copy written for the searches your customers use</li>
+        <li>Cleanup of inconsistent business name, address, and phone details across listings</li>
+        <li>A written summary of what changed and what to watch next</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--plain" aria-labelledby="local-section-3">
+    <div class="container readable">
+      <h2 id="local-section-3">Google Business Profile and local visibility</h2>
+      <p>For many local searches, the map results matter as much as the regular listings. We help keep your Google Business Profile complete and consistent: categories, services, hours, service area, photos, and responses to reviews.</p>
+      <p>We do not promise rankings. Search results change, and anyone who guarantees a position is overpromising. What we can do is fix the things within your control and show you the evidence.</p>
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-section-4">
+    <div class="container readable">
+      <h2 id="local-section-4">Websites that support search</h2>
+      <p>SEO works best on a site that is fast, clear, and easy to maintain. If your website is holding search back, we can plan improvements alongside the SEO work, and you keep ownership of the site, domain, and accounts.</p>
+    </div>
+  </section>
+
+  <section class="section section--plain" aria-labelledby="local-section-5">
+    <div class="container readable">
+      <h2 id="local-section-5">How we work</h2>
+      <p>We start with a conversation about your business and what you want more of. Then we review what exists, agree on a scope, and make changes in small, documented steps. At handoff you receive the accounts, files, and notes, so nothing depends on us to keep running.</p>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="container readable">
+      <FaqList items={faqs} title="Questions Bluffton businesses ask" />
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-links-heading">
+    <div class="container readable">
+      <h2 id="local-links-heading">Related pages</h2>
+      <ul>
+        <li><a class="text-link" href="/services/">All services</a></li>
+        <li><a class="text-link" href="/services/websites/">Website design</a></li>
+        <li><a class="text-link" href="/services/website-care/">Website care</a></li>
+        <li><a class="text-link" href="/work/">Our work</a></li>
+        <li><a class="text-link" href="/about/">About</a></li>
+        <li><a class="text-link" href="/discovery/">Describe your project</a></li>
+        <li><a class="text-link" href="/bluffton-web-design/">Bluffton web design</a></li>
+        <li><a class="text-link" href="/contact/">Contact</a></li>
+      </ul>
+      <div class="actions">
+        <a class="button" href="/contact/">Start a conversation</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
