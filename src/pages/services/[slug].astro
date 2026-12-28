@@ -385,7 +385,10 @@ const toolAssets = {
           <h2 id="svc-cta-heading">{visuals.ctaHeading}</h2>
           <p class="lede">{visuals.ctaBody}</p>
         </div>
-        <div class="actions"><a class="button button--oyster" href="/connect/" {...ldw('service_cta_click', { service: service.slug, placement: 'service_detail' })}>{service.cta}</a></div>
+        <div class="actions">
+          <a class="button button--oyster" href="/connect/" {...ldw('service_cta_click', { service: service.slug, placement: 'service_detail' })}>{service.cta}</a>
+          <a class="text-link text-link--light" href="/start/">See packages and start</a>
+        </div>
       </div>
     </section>
   </article>

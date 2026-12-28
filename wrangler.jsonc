@@ -3,6 +3,9 @@
   "name": "lowcountrydigitalworks",
   "main": "./worker.js",
   "compatibility_date": "2026-08-06",
+  "vars": {
+    "PUBLIC_LDW_INTAKE_FORM_URL": "https://eddie-lowcountry.formaloo.me/o1whk7"
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
@@ -21,6 +24,7 @@
       "/guides/website-ownership-handoff/",
       "/privacy/",
       "/services/",
+      "/start/",
       "/services/business-systems-automation/",
       "/services/digital-ownership-platform-administration/",
       "/services/technology-consulting/",
