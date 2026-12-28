@@ -69,7 +69,7 @@ test.describe('event matrix: inert data attributes on real anchors (emitted only
         if (attrs['data-ldw-event'] === 'service_cta_click') expect(ENUM.services).toContain(attrs['data-ldw-service']);
         if (attrs['data-ldw-slot']) expect(ENUM.slots, 'slot is allowlisted').toContain(attrs['data-ldw-slot']);
         if (attrs['data-ldw-event'] === 'contact_card_download') expect(attrs.href).toMatch(/\.vcf(?:[#?]|$)/);
-        if (attrs['data-ldw-event'] === 'discovery_handoff_click') expect(new URL(attrs.href).hostname).toBe('getaiform.com');
+        if (attrs['data-ldw-event'] === 'discovery_handoff_click') expect(new URL(attrs.href).hostname).toBe('eddie-lowcountry.formaloo.me');
         expect(Object.keys(attrs).filter((k) => k.startsWith('data-ldw-') && !['data-ldw-event', 'data-ldw-method', 'data-ldw-placement', 'data-ldw-service', 'data-ldw-slot', 'data-ldw-nav-placement'].includes(k))).toEqual([]);
       }
       void mobile;

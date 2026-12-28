@@ -197,8 +197,8 @@
     }
     if (name === 'discovery_handoff_click') {
       var h; try { h = new URL(href, location.href).hostname.toLowerCase(); } catch (e) { return null; }
-      if (h !== 'getaiform.com') return null;
-      return { name: name, params: { destination: 'dashform', placement: placement } };
+      if (h !== 'eddie-lowcountry.formaloo.me') return null;
+      return { name: name, params: { destination: 'formaloo', placement: placement } };
     }
     return null;
   }

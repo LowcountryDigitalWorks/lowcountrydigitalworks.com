@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 
-const QUICK_REQUEST_URL = 'https://getaiform.com/r/LiY9XI9qKE';
+const QUICK_REQUEST_URL = 'https://eddie-lowcountry.formaloo.me/o1whk7';
 const DETAILED_DISCOVERY_URL = 'https://getaiform.com/r/XAqAsatn7H';
 
-test('project discovery uses the quick request as the only public Dashform path', async ({ page }) => {
+test('project discovery uses the quick request as the only public Formaloo path', async ({ page }) => {
   const response = await page.goto('/discovery/');
   expect(response?.ok()).toBeTruthy();
 
@@ -22,7 +22,7 @@ test('project discovery uses the quick request as the only public Dashform path'
   }
 
   await expect(page.locator(`a[href="${DETAILED_DISCOVERY_URL}"]`)).toHaveCount(0);
-  await expect(page.locator('a[href^="https://getaiform.com/r/"]')).toHaveCount(2);
+  await expect(page.locator('a[href^="https://getaiform.com/"]')).toHaveCount(0);
   await expect(page.locator('iframe, main form')).toHaveCount(0);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex,nofollow');
 });
