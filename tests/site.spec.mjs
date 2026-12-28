@@ -205,7 +205,7 @@ test('project discovery is a branded, accessible, privacy-first handoff to the q
   await expect(page.getByText(/you don't need to send the same files again/i)).toBeVisible();
   await expect(page.locator('iframe, main form')).toHaveCount(0);
 
-  const intakeLinks = page.locator('a[href="https://getaiform.com/r/LiY9XI9qKE"]');
+  const intakeLinks = page.locator('a[href="https://eddie-lowcountry.formaloo.me/o1whk7"]');
   await expect(intakeLinks).toHaveCount(2);
   for (const link of await intakeLinks.all()) {
     await expect(link).toHaveAttribute('target', '_blank');
@@ -540,15 +540,15 @@ test('Connect is a mobile-first stable contact destination with accessible conta
   await expect(discovery).toHaveCount(1);
   await expect(discovery.getByRole('heading', { name: "Tell us what you're trying to improve." })).toBeVisible();
   const discoveryLink = discovery.getByRole('link', { name: 'Open guided project form' });
-  await expect(discoveryLink).toHaveAttribute('href', '/discovery/');
-  await expect(discovery.getByText('Hosted by Dashform.', { exact: false })).toBeVisible();
+  await expect(discoveryLink).toHaveAttribute('href', 'https://eddie-lowcountry.formaloo.me/o1whk7');
+  await expect(discovery.getByText('Hosted by Formaloo.', { exact: false })).toBeVisible();
   await expect(discovery.getByRole('link', { name: 'Read the LDW Privacy Notice.' })).toHaveAttribute('href', '/privacy/');
   await expect(discovery.getByText('Do not submit passwords', { exact: false })).toBeVisible();
   await expect(discovery.getByText('not a quote, contract, or commitment', { exact: false })).toBeVisible();
 
   const disclosurePrecedesCta = await discovery.evaluate((section) => {
     const disclosure = section.querySelector('.connect-discovery__handoff');
-    const cta = section.querySelector('a[href="/discovery/"]');
+    const cta = section.querySelector('a[href="https://eddie-lowcountry.formaloo.me/o1whk7"]');
     if (!disclosure || !cta) return false;
     const relation = disclosure.compareDocumentPosition(cta);
     return Boolean(relation & Node.DOCUMENT_POSITION_FOLLOWING);
