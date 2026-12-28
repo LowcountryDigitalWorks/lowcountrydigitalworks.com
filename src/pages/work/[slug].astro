@@ -144,10 +144,10 @@ const visuals = project.visuals ?? [];
           <div class="project-visual-grid project-visual-grid--single">
             {visuals.map((visual) => (
               <figure class="project-visual">
-                <a class="project-visual__frame" href={visual.src} aria-label={`Open full screenshot: ${visual.alt || visual.caption}`}>
+                <div class="project-visual__frame">
                   <img src={visual.src} alt={visual.alt} width={visual.width} height={visual.height} loading="lazy" decoding="async" />
-                </a>
-                <figcaption>{visual.caption} <a href={visual.src}>Open full screenshot</a></figcaption>
+                </div>
+                <figcaption>{visual.caption}</figcaption>
               </figure>
             ))}
           </div>
@@ -157,10 +157,10 @@ const visuals = project.visuals ?? [];
               {visuals.map((visual, index) => (
                 <div class="carousel__slide" role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${visuals.length}`} data-carousel-slide>
                   <figure class="project-visual">
-                    <a class="project-visual__frame" href={visual.src} aria-label={`Open full screenshot: ${visual.alt || visual.caption}`}>
+                    <div class="project-visual__frame">
                       <img src={visual.src} alt={visual.alt} width={visual.width} height={visual.height} loading="lazy" decoding="async" />
-                    </a>
-                    <figcaption>{visual.caption} <a href={visual.src}>Open full screenshot</a></figcaption>
+                    </div>
+                    <figcaption>{visual.caption}</figcaption>
                   </figure>
                 </div>
               ))}
