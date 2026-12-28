@@ -260,8 +260,8 @@ test.describe('events and PII', () => {
     ['/services/', 'a.svc-card__also[data-ldw-service="website-care"]', 'service_cta_click', { service_id: 'website-care', placement: 'services_hub', slot: 'secondary' }],
     ['/services/technology-consulting/', 'a[data-ldw-placement="service_detail"]', 'service_cta_click', { service_id: 'technology-consulting', placement: 'service_detail' }],
     ['/services/website-care/', 'a[data-ldw-placement="service_detail"]', 'service_cta_click', { service_id: 'website-care', placement: 'service_detail' }],
-    ['/discovery/', 'a[data-ldw-placement="discovery_hero"]', 'discovery_handoff_click', { destination: 'dashform', placement: 'discovery_hero' }],
-    ['/discovery/', 'a[data-ldw-placement="discovery_bottom"]', 'discovery_handoff_click', { destination: 'dashform', placement: 'discovery_bottom' }],
+    ['/discovery/', 'a[data-ldw-placement="discovery_hero"]', 'discovery_handoff_click', { destination: 'formaloo', placement: 'discovery_hero' }],
+    ['/discovery/', 'a[data-ldw-placement="discovery_bottom"]', 'discovery_handoff_click', { destination: 'formaloo', placement: 'discovery_bottom' }],
   ];
   for (const [route, selector, name, expected] of CASES) {
     test(`${name} ${JSON.stringify(expected)} from ${route}`, async ({ browser }) => {
@@ -672,7 +672,7 @@ test.describe('JavaScript disabled', () => {
     await page.goto('/connect/');
     for (const href of [/^sms:/, /^tel:/, /^mailto:/, /\.vcf/]) expect(await page.locator('a').evaluateAll((as, src) => as.filter((a) => new RegExp(src).test(a.getAttribute('href') ?? '')).length, href.source)).toBeGreaterThan(0);
     await page.goto('/discovery/');
-    expect(await page.locator('a[data-ldw-placement="discovery_hero"]').getAttribute('href')).toBe('https://getaiform.com/r/LiY9XI9qKE');
+    expect(await page.locator('a[data-ldw-placement="discovery_hero"]').getAttribute('href')).toBe('https://eddie-lowcountry.formaloo.me/o1whk7');
     await page.locator('footer a[href="/privacy/#privacy-choices"]').click();
     await expect(page).toHaveURL(/\/privacy\/#privacy-choices$/);
     await expect(page.locator('#privacy-choices')).toBeVisible();
