@@ -22,7 +22,7 @@ test('robots directives guard both noindex and its none alias', () => {
 
 test('the public sitemap is a unique set of intentional apex HTTPS routes', () => {
   expect(sitemapXml).toContain('<urlset');
-  expect(sitemapUrls).toHaveLength(24);
+  expect(sitemapUrls).toHaveLength(26);
   expect(new Set(paths).size).toBe(sitemapUrls.length);
 
   for (const url of sitemapUrls) {
@@ -36,6 +36,10 @@ test('the public sitemap is a unique set of intentional apex HTTPS routes', () =
   expect(paths).toContain('/services/');
   expect(paths).toContain('/services/websites/');
   expect(paths).toContain('/services/website-care/');
+  expect(paths).toContain('/bluffton-seo/');
+  expect(paths).toContain('/bluffton-web-design/');
+  expect(paths).not.toContain('/hilton-head-seo/');
+  expect(paths).not.toContain('/hilton-head-web-design/');
   expect(paths).toContain('/guides/modernize-or-rebuild-business-website/');
   expect(paths).toContain('/work/owner-console/');
   expect(paths).toContain('/work/reputation/');

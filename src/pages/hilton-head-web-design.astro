@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Web design inquiries from Hilton Head, considered case by case",
+  "serviceType": "Web design",
+  "provider": {
+    "@id": "https://lowcountrydigitalworks.com/#localbusiness"
+  },
+  "areaServed": [
+    "Beaufort, SC area",
+    "Lowcountry, SC"
+  ],
+  "url": "https://lowcountrydigitalworks.com/hilton-head-web-design/"
+};
+---
+<BaseLayout
+  title="Hilton Head Web Design Inquiries"
+  description="Web design inquiries from Hilton Head are considered case by case. Lowcountry Digital Works builds sites Lowcountry businesses own, based in the Beaufort, SC area."
+  canonicalPath="/hilton-head-web-design/"
+  noindex={true}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+  <section class="page-hero page-hero--fit" aria-labelledby="local-heading">
+    <div class="container">
+      <div class="page-hero-plate readable">
+        <p class="eyebrow">Draft · Case-by-case inquiries</p>
+        <h1 id="local-heading">Web design inquiries from Hilton Head, considered case by case</h1>
+        <p class="lede">Lowcountry Digital Works builds websites that Lowcountry businesses own, serving Beaufort, Port Royal, and nearby communities including Bluffton from the Beaufort, SC area. Web design inquiries from Hilton Head are considered case by case.</p>
+        <div class="actions">
+          <a class="button" href="/contact/">Start a conversation</a>
+          <a class="text-link" href="/discovery/">Describe your project</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plain" aria-labelledby="local-section-1">
+    <div class="container readable">
+      <h2 id="local-section-1">Serving Beaufort, Port Royal, and Lowcountry businesses</h2>
+      <p>We design maintainable websites for businesses in Beaufort, Port Royal, Bluffton, and the surrounding Lowcountry. The focus is a clear site that works well on phones, is easy to update, and stays in the owner's hands.</p>
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-section-2">
+    <div class="container readable">
+      <h2 id="local-section-2">Hilton Head projects are considered case by case</h2>
+      <p>This draft page is for people in Hilton Head who are asking about a website project. Hilton Head is not presented here as a routine service area or an office. Share what you need, and we will tell you honestly whether we can help.</p>
+    </div>
+  </section>
+
+  <section class="section section--plain" aria-labelledby="local-section-3">
+    <div class="container readable">
+      <h2 id="local-section-3">What we build and hand off</h2>
+      <p>Depending on the project, the work can include:</p>
+      <ul>
+        <li>Planning the page structure and writing clear service copy</li>
+        <li>Responsive, accessible design</li>
+        <li>Contact options that are easy to use</li>
+        <li>A documented handoff of the domain, hosting, and site files</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-section-4">
+    <div class="container readable">
+      <h2 id="local-section-4">Start with a conversation</h2>
+      <p>Tell us about your business and what the website needs to do. We will reply with next steps or, if we are not the right fit, say so.</p>
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-links-heading">
+    <div class="container readable">
+      <h2 id="local-links-heading">Related pages</h2>
+      <ul>
+        <li><a class="text-link" href="/services/">All services</a></li>
+        <li><a class="text-link" href="/services/websites/">Website design services</a></li>
+        <li><a class="text-link" href="/services/website-care/">Website care</a></li>
+        <li><a class="text-link" href="/work/">Our work</a></li>
+        <li><a class="text-link" href="/about/">About</a></li>
+        <li><a class="text-link" href="/bluffton-web-design/">Bluffton web design</a></li>
+        <li><a class="text-link" href="/hilton-head-seo/">Hilton Head SEO inquiries</a></li>
+        <li><a class="text-link" href="/contact/">Contact</a></li>
+      </ul>
+      <div class="actions">
+        <a class="button" href="/contact/">Start a conversation</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
