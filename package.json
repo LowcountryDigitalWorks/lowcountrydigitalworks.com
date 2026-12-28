@@ -23,7 +23,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@fontsource-variable/manrope": "5.3.2",
     "@playwright/test": "^1.66.1",
-    "astro": "^7.5.2",
+    "astro": "^7.5.3",
     "jsqr": "1.4.0",
     "wrangler": "^4.176.0"
   },
