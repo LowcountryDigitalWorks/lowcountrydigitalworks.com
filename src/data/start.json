@@ -1,18 +1,10 @@
 {
   "page": {
     "title": "Start a project",
-    "description": "Review Lowcountry Digital Works packages, the Early Founding Customer slot, and the three-step path from a short intake to kickoff. Serving Port Royal, SC and the Beaufort, SC area.",
+    "description": "Review Lowcountry Digital Works packages and the three-step path from a short intake to kickoff. Every package is quote-only, with pricing confirmed during discovery. Serving Port Royal, SC and the Beaufort, SC area.",
     "eyebrow": "Service intake",
     "heading": "See the work, then start with a short intake.",
-    "lede": "Lowcountry Digital Works is owner-operated from the Beaufort, SC area, including Port Royal, SC. You work directly with Eddie Gugino. Standard packages are quoted after discovery. The only published monthly figure on this page is the limited Early Founding Customer rate."
-  },
-  "founding": {
-    "eyebrow": "Limited founding-client rate",
-    "name": "Early Founding Customer",
-    "amount": "$50",
-    "per": "/mo",
-    "note": "Limited founding-client rate, confirmed by the owner on December 25, 2026.",
-    "body": "A bounded monthly slot for an early client who wants a clear, owner-operated working relationship. Scope, fit, and start date are confirmed in writing before any work begins."
+    "lede": "Lowcountry Digital Works is owner-operated from the Beaufort, SC area, including Port Royal, SC. You work directly with Eddie Gugino. Every package is quoted after discovery, and pricing is confirmed in writing before any work begins."
   },
   "packages": {
     "eyebrow": "Standard packages",
@@ -75,8 +67,8 @@
   },
   "payment": {
     "eyebrow": "Payment",
-    "title": "Flexible payment options, confirmed in writing.",
-    "body": "Cards and subscriptions can be handled through Stripe. Larger project engagements can use zero-fee ACH invoices. Payment details are confirmed after discovery. This website does not collect card or bank numbers."
+    "title": "Payment terms, confirmed in writing.",
+    "body": "Payment terms and accepted payment methods are set out in your written proposal and invoice after discovery, so you know exactly what is due and when before any work begins. This website does not collect card or bank numbers."
   },
   "founder": {
     "eyebrow": "Who you work with",

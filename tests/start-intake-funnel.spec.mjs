@@ -8,15 +8,15 @@ const STANDARD_PACKAGES = [
   'Custom Astro Site Build',
 ];
 
-test('start page presents quote-only packages, the founding rate, and the three-step intake path', async ({ page }) => {
+test('start page presents quote-only packages and the three-step intake path', async ({ page }) => {
   const response = await page.goto('/start/');
   expect(response?.ok()).toBeTruthy();
 
   await expect(page.getByRole('heading', { level: 1, name: /See the work, then start with a short intake/i })).toBeVisible();
   await expect(page.getByText('Port Royal, SC').first()).toBeVisible();
   await expect(page.getByText('Beaufort, SC area').first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Early Founding Customer' })).toBeVisible();
-  await expect(page.getByText('$50/mo')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /founding/i })).toHaveCount(0);
+  await expect(page.locator('#founding, .start-founding')).toHaveCount(0);
 
   for (const name of STANDARD_PACKAGES) {
     const card = page.locator('.start-package', { hasText: name });
@@ -27,8 +27,8 @@ test('start page presents quote-only packages, the founding rate, and the three-
   await expect(page.getByRole('heading', { name: '2-minute intake' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Proposal & SOW review' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Kickoff & launch' })).toBeVisible();
-  await expect(page.getByText(/Stripe/)).toBeVisible();
-  await expect(page.getByText(/zero-fee ACH invoices/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Payment terms, confirmed in writing.' })).toBeVisible();
+  await expect(page.getByText(/written proposal and invoice after discovery/)).toBeVisible();
   await expect(page.getByRole('heading', { name: /Edwin \(Eddie\) Gugino, CISSP/ })).toBeVisible();
   await expect(page.locator('img[src="/founder/eddie-gugino-founder.webp"]')).toBeVisible();
 
@@ -42,7 +42,9 @@ test('start page presents quote-only packages, the founding rate, and the three-
   await expect(page.locator('#intake a[href="/connect/"]')).toHaveCount(0);
 
   const html = await page.content();
-  expect(html).not.toMatch(/\$35|\$59|\$99|\$229|\$499/);
+  expect(html).not.toMatch(/\$35|\$50|\$59|\$99|\$229|\$499/);
+  expect(html).not.toMatch(/founding/i);
+  expect(html).not.toMatch(/Stripe|ACH/);
   expect(html).not.toMatch(/\d{2,5}\s+\w+\s+(Street|St|Avenue|Ave|Road|Rd|Drive|Dr)\b/i);
 
   const results = await new AxeBuilder({ page }).analyze();

@@ -726,7 +726,6 @@ html[data-dir="l"] .plan-terms__item dd {
 }
 
 /* =====================  Start / intake funnel  ===================== */
-html[data-dir="l"] .start-founding,
 html[data-dir="l"] .start-package,
 html[data-dir="l"] .start-intake__panel {
   border: 1px solid var(--color-border);
@@ -735,12 +734,9 @@ html[data-dir="l"] .start-intake__panel {
   background: light-dark(#fff, #152A36);
   padding: 1.25rem 1.35rem;
 }
-html[data-dir="l"] .start-founding { max-width: 42rem; }
-html[data-dir="l"] .start-founding__price { margin: 0.4rem 0; font-size: 2rem; font-weight: 800; color: var(--color-text); }
 html[data-dir="l"] .start-packages { display: grid; gap: 1rem; }
 @media (min-width: 900px) { html[data-dir="l"] .start-packages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-html[data-dir="l"] .start-package h3,
-html[data-dir="l"] .start-founding h2 { margin: 0 0 0.5rem; }
+html[data-dir="l"] .start-package h3 { margin: 0 0 0.5rem; }
 html[data-dir="l"] .start-package p { margin: 0 0 0.55rem; }
 html[data-dir="l"] .start-package__quote { font-weight: 750; }
 html[data-dir="l"] .start-services { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
