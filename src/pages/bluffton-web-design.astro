@@ -1,0 +1,153 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqList from '../components/FaqList.astro';
+
+const faqs = [
+  {
+    "question": "Will I own the website?",
+    "answer": "Yes. The domain, hosting, and site files are in your name, and we provide a documented handoff."
+  },
+  {
+    "question": "Can you improve an existing site instead of rebuilding it?",
+    "answer": "Often, yes. We review what you have and recommend the smallest change that solves the problem, whether that is a fix, a redesign, or a rebuild."
+  },
+  {
+    "question": "Is website care required?",
+    "answer": "No. Ongoing care is optional and separate from the website project."
+  }
+];
+const pageSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "name": "Bluffton web design for businesses that want to own their site",
+      "serviceType": "Web design",
+      "provider": {
+        "@id": "https://lowcountrydigitalworks.com/#localbusiness"
+      },
+      "areaServed": [
+        "Bluffton, SC",
+        "Beaufort, SC area"
+      ],
+      "url": "https://lowcountrydigitalworks.com/bluffton-web-design/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://lowcountrydigitalworks.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Services",
+          "item": "https://lowcountrydigitalworks.com/services/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Bluffton web design",
+          "item": "https://lowcountrydigitalworks.com/bluffton-web-design/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": faqs.map((faq) => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.answer
+        }
+      }))
+    }
+  ]
+};
+---
+<BaseLayout
+  title="Bluffton Web Design"
+  description="Web design for Bluffton, SC businesses. Lowcountry Digital Works builds maintainable websites your business owns, from the Beaufort, SC area."
+  canonicalPath="/bluffton-web-design/"
+>
+  <script type="application/ld+json" set:html={JSON.stringify(pageSchema)} />
+  <section class="page-hero page-hero--fit" aria-labelledby="local-heading">
+    <div class="container">
+      <div class="page-hero-plate readable">
+        <p class="eyebrow">Bluffton, SC · Web design</p>
+        <h1 id="local-heading">Bluffton web design for businesses that want to own their site</h1>
+        <p class="lede">We design and build maintainable websites for Bluffton businesses, with clear ownership of the domain, hosting, and files from day one. Lowcountry Digital Works is based in the Beaufort, SC area.</p>
+        <div class="actions">
+          <a class="button" href="/contact/">Start a conversation</a>
+          <a class="text-link" href="/discovery/">Describe your project</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--plain" aria-labelledby="local-section-1">
+    <div class="container readable">
+      <h2 id="local-section-1">Web design in Bluffton, SC</h2>
+      <p>A business website should explain what you do, help people contact you, and be simple to update. We plan each site around those jobs first, then design it to fit your business.</p>
+      <p>Because Bluffton is already in the area we serve, we can work with you remotely or arrange to meet locally when that helps.</p>
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-section-2">
+    <div class="container readable">
+      <h2 id="local-section-2">What we build</h2>
+      <p>Every project is scoped to what the business needs. Common pieces include:</p>
+      <ul>
+        <li>A clear home page and service pages written for your customers</li>
+        <li>Contact paths that work well on phones</li>
+        <li>Accessible, responsive layouts and sensible page speed</li>
+        <li>Basic search setup: titles, descriptions, headings, and a sitemap</li>
+        <li>Forms and integrations only where they solve a real problem</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--plain" aria-labelledby="local-section-3">
+    <div class="container readable">
+      <h2 id="local-section-3">Ownership, handoff, and care</h2>
+      <p>Your business owns the site. At launch we hand off the domain, hosting, source files, and account access, with notes on how things are set up.</p>
+      <p>If you want help after launch, ongoing website care is a separate, optional choice. If you would rather manage it yourself, you have everything you need to do that.</p>
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-section-4">
+    <div class="container readable">
+      <h2 id="local-section-4">Related local SEO</h2>
+      <p>A well-built site gives local SEO a solid base. If you also want help with local search and your Google Business Profile, see our Bluffton SEO page.</p>
+    </div>
+  </section>
+
+  <section class="section section--plain">
+    <div class="container readable">
+      <FaqList items={faqs} title="Questions about Bluffton web design" />
+    </div>
+  </section>
+
+  <section class="section section--warm" aria-labelledby="local-links-heading">
+    <div class="container readable">
+      <h2 id="local-links-heading">Related pages</h2>
+      <ul>
+        <li><a class="text-link" href="/services/">All services</a></li>
+        <li><a class="text-link" href="/services/websites/">Website design services</a></li>
+        <li><a class="text-link" href="/services/website-care/">Website care</a></li>
+        <li><a class="text-link" href="/work/">Our work</a></li>
+        <li><a class="text-link" href="/about/">About</a></li>
+        <li><a class="text-link" href="/discovery/">Describe your project</a></li>
+        <li><a class="text-link" href="/bluffton-seo/">Bluffton SEO</a></li>
+        <li><a class="text-link" href="/contact/">Contact</a></li>
+      </ul>
+      <div class="actions">
+        <a class="button" href="/contact/">Start a conversation</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
