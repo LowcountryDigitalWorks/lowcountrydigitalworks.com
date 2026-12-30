@@ -1,3 +1,4 @@
+import { CSP_ADDITIONS, extendCsp } from '../src/lib/analytics-config.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -316,11 +317,18 @@ test('analytics loader smoke (L3/M1): exactly the production hosts and a clean r
 
 test('analytics smoke assertions: OFF forbids every analytics origin, ON requires them, neither allows unsafe-* or frame-src', () => {
   const base = "default-src 'self'; frame-ancestors 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:";
-  const on = "default-src 'self'; frame-ancestors 'none'; script-src 'self' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.clarity.ms https://c.bing.com; img-src 'self' data:";
+  const on = extendCsp(base);
   assert.doesNotThrow(() => assertAnalyticsCsp(base, false));
   assert.doesNotThrow(() => assertAnalyticsCsp(on, true));
   assert.throws(() => assertAnalyticsCsp(on, false), /analytics OFF/);
   assert.throws(() => assertAnalyticsCsp(base, true), /analytics ON/);
+  for (const [directive, origins] of Object.entries(CSP_ADDITIONS)) {
+    for (const origin of origins) {
+      const mutant = on.split(';').map(part => part.trim().startsWith(directive + ' ') ? part.replace(' ' + origin, '') : part).join(';');
+      assert.throws(() => assertAnalyticsCsp(mutant, true), /analytics ON/, directive + ' ' + origin);
+    }
+  }
+  assert.throws(() => assertAnalyticsCsp(base + '; connect-src https://www.google.com', false), /analytics OFF/);
   for (const origin of ANALYTICS_CSP_ORIGINS) assert.throws(() => assertAnalyticsCsp(base + ' ' + origin, false), /analytics OFF/);
   assert.throws(() => assertAnalyticsCsp(on + " 'unsafe-eval'", true), /unsafe/);
   assert.throws(() => assertAnalyticsCsp(on + ' ; frame-src https://www.googletagmanager.com', true), /frame-src/);

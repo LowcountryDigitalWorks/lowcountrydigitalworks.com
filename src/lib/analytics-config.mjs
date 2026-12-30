@@ -19,7 +19,7 @@ export function analyticsRouteAllowed(pathname) {
 // no 'unsafe-inline' / 'unsafe-eval' / wildcard-TLD / bare-scheme sources.
 export const CSP_ADDITIONS = {
   'script-src': [
-    'https://www.googletagmanager.com', // gtag.js (GA4) and gtm.js (GTM container)
+    'https://www.googletagmanager.com', // gtm.js (single Google container, GA4 destination)
     'https://www.clarity.ms', // Clarity tag loader /tag/<id>
     'https://scripts.clarity.ms', // Clarity runtime (clarity.js); missing from older Clarity docs but required
   ],
@@ -66,8 +66,8 @@ export function analyticsHosts(env = process.env) {
 }
 
 // Route allowlist baked into the loader (M1): the public routes this build actually emitted (dist/**/index.html), canonical trailing-slash form.
-// Any other path (404s, typed or crafted URLs such as /contact/foo@bar.com) is reported as OTHER_ROUTE in page_location, page_path and the
-// same-origin page_referrer, so no visitor-supplied path segment ever reaches GA4. 404.html and excluded private routes are never listed.
+// OTHER_ROUTE is a sentinel for unknown/404 paths; vendor collection fails closed instead of reporting these paths.
+// 404.html and excluded private routes are never listed.
 export const OTHER_ROUTE = '/other/';
 export function analyticsRoutes(htmlFiles) {
   const routes = new Set();
@@ -82,10 +82,10 @@ export function analyticsRoutes(htmlFiles) {
   return [...routes].sort();
 }
 
-// Referrer on /other/ pages (r3, closes the L1 Clarity document.referrer gap): every built page that the loader reports as /other/ (in practice
+// Referrer on /other/ pages (r3, closes the L1 Clarity document.referrer gap): every unlisted public HTML page (in practice
 // 404.html, which also answers every unknown route) carries <meta name="referrer" content="origin">. A navigation from a visitor-typed path such as
 // /contact/foo@bar.com to an allowlisted page then exposes only the origin in document.referrer (and the Referer header), so a tool that reads
-// document.referrer itself (Clarity) never sees the raw path. Static markup only: no inline script, CSP unchanged. Private routes load nothing and are left alone.
+// document.referrer itself (either vendor) never sees the raw path. Static markup only: no inline script, CSP unchanged. Private routes load nothing and are left alone.
 export const OTHER_REFERRER_META = '<meta name="referrer" content="origin">';
 export function otherRoutePages(htmlFiles, routes) {
   const allow = new Set(routes);
