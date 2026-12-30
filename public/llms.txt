@@ -2,7 +2,7 @@
 
 > Practical websites, ongoing website care, business systems, automation, digital ownership, managed IT, and technology consulting for businesses in Beaufort and the South Carolina Lowcountry.
 
-Lowcountry Digital Works LLC is based in Beaufort, SC and serves Beaufort, Port Royal, Bluffton, Okatie, Ridgeland, Hilton Head Island, Burton, Hardeeville, Jasper County, Lady's Island, and St. Helena Island.
+Lowcountry Digital Works LLC is based in the Beaufort, SC area and serves Beaufort, Port Royal, Bluffton, and nearby Lowcountry communities. Inquiries from Hilton Head Island are considered case by case.
 
 ## Core Pages
 
@@ -22,9 +22,15 @@ Lowcountry Digital Works LLC is based in Beaufort, SC and serves Beaufort, Port 
 - [Digital Ownership & Platform Administration](https://lowcountrydigitalworks.com/services/digital-ownership-platform-administration/): Managed IT ownership, domain and DNS administration, website care access, vendor handoffs, and recovery planning.
 - [Technology Consulting](https://lowcountrydigitalworks.com/services/technology-consulting/): Practical IT consulting, troubleshooting, architecture, and platform selection.
 
+## Local Service Pages
+
+- [Bluffton SEO](https://lowcountrydigitalworks.com/bluffton-seo/): Practical local search, Google Business Profile, and technical site fixes for Bluffton, SC businesses.
+- [Bluffton Web Design](https://lowcountrydigitalworks.com/bluffton-web-design/): Accessible, maintainable websites Bluffton, SC businesses own outright.
+
 ## Guides
 
 - [Guides Index](https://lowcountrydigitalworks.com/guides/): Practical field notes on website ownership and maintenance.
+- [Modernize or Rebuild a Business Website](https://lowcountrydigitalworks.com/guides/modernize-or-rebuild-business-website/): How to decide between fixing, redesigning, or rebuilding an existing business website.
 - [Website Ownership & Handoff](https://lowcountrydigitalworks.com/guides/website-ownership-handoff/): What a business should control across domain, DNS, hosting, source, recovery, and provider access.
 - [Website Maintenance After Launch](https://lowcountrydigitalworks.com/guides/website-maintenance-after-launch/): What ongoing website maintenance should actually check.
 
@@ -35,10 +41,17 @@ Lowcountry Digital Works LLC is based in Beaufort, SC and serves Beaufort, Port 
 - [Document Control](https://lowcountrydigitalworks.com/work/document-control/): Structured document-control workflow prototype.
 - [Secure Exchange](https://lowcountrydigitalworks.com/work/secure-exchange/): Bounded secure-exchange workflow prototype.
 - [Owner Console](https://lowcountrydigitalworks.com/work/owner-console/): Internal owner-operations visibility console prototype.
+- [Reputation](https://lowcountrydigitalworks.com/work/reputation/): Local review and reputation workflow tooling.
 - [Interview Facilitator](https://lowcountrydigitalworks.com/work/interview-facilitator/): Structured discovery and interview workflow tool.
+
+## Accessibility & Legal
+
+- [Accessibility](https://lowcountrydigitalworks.com/accessibility/): Accessibility statement and contact path for reporting barriers.
+- [Privacy](https://lowcountrydigitalworks.com/privacy/): Privacy policy for lowcountrydigitalworks.com.
+- [Terms](https://lowcountrydigitalworks.com/terms/): Terms of use for lowcountrydigitalworks.com.
 
 ## Contact
 
 - Email: eddie@lowcountrydigitalworks.com
 - Phone / Text: +1-843-633-3123
-- Location: Beaufort, SC, USA
+- Location: Beaufort, SC area, USA
