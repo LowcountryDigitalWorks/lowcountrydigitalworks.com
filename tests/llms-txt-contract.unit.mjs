@@ -48,4 +48,3 @@ test('llms.txt keeps Beaufort area positioning without routine Hilton Head claim
   assert.match(llmsTxt, /Beaufort, SC area/);
   assert.match(llmsTxt, /Hilton Head Island are considered case by case/i);
 });
-EOF
