@@ -246,5 +246,11 @@ const showPreviewCareOptions = careOptionsPreviewEnabled();
     </div>
   </section>
 )}
+  <section class={showPreviewCareOptions ? 'section section--plain' : 'section section--warm'} aria-labelledby="services-bluffton-heading">
+    <div class="container readable">
+      <h2 id="services-bluffton-heading">Bluffton, SC</h2>
+      <p>Lowcountry Digital Works is based in the Beaufort, SC area and also works with Bluffton businesses: <a class="text-link" href="/bluffton-seo/" {...ldwNav('content', Astro.url.pathname)}>Bluffton SEO</a> and <a class="text-link" href="/bluffton-web-design/" {...ldwNav('content', Astro.url.pathname)}>Bluffton web design</a>.</p>
+    </div>
+  </section>
   <script is:inline src="/r5/site-carousel.js" defer></script>
 </BaseLayout>
